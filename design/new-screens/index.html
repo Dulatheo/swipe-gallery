@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwipeGallery новые экраны</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: the app's own "E · Яркий счёт" voice — playful, loud, sticker-like.
+IDEA: a design board of phone frames, like the canvas the original mock-ups came from.
+PICTURE: the ten frames themselves (5 screens × light / dark).
+COLOUR and TYPE: tokens from design/tokens/design-tokens.json only; Unbounded 800 + Rubik.
+LAYOUT: modest title, then one row per screen: light and dark frames side by side, notes beside.
+*/
+:root{color-scheme:light dark;--page:light-dark(#F3EBDB,#0E0C16);--pageInk:light-dark(#1A1A1A,#F5F1E8);--pageMuted:light-dark(#5C554A,#BDB6C9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--pageInk);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+h1{font:800 clamp(30px,5vw,44px)/1.05 Unbounded,Rubik,sans-serif;margin:0 0 10px;text-wrap:balance}
+.lead{max-width:68ch;margin:0;color:var(--pageMuted)}
+.screen{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:44px}
+@media(min-width:1000px){.screen{grid-template-columns:260px minmax(0,1fr)}}
+.screen h2{font:800 22px/1.2 Unbounded,Rubik,sans-serif;margin:0 0 8px}
+.screen p{margin:0 0 8px;color:var(--pageMuted);font-size:15px}
+.frames{display:flex;gap:28px;overflow-x:auto;padding:4px 10px 14px 4px;scroll-snap-type:x mandatory}
+.frames>figure{margin:0;flex:none;scroll-snap-align:start}
+figcaption{font-size:13px;font-weight:600;color:var(--pageMuted);margin-top:8px}
+.note{font-size:13px;color:var(--pageMuted);margin-top:28px}
+
+/* ---------- phone frame + app tokens ---------- */
+.ph{--lime:#C6F432;--del:#FF7A45;--keep:#22C55E;--on:#1A1A1A;
+  width:390px;height:844px;position:relative;overflow:hidden;border-radius:44px;border:3px solid var(--pageInk);
+  background:var(--bg);color:var(--text);font-family:Rubik,system-ui,sans-serif;
+  padding:54px 18px 30px;display:flex;flex-direction:column;gap:12px;transform-origin:0 0}
+.ph.light{--bg:#FFF6E6;--surface:#FFFFFF;--text:#1A1A1A;--muted:#5C554A;--ink:#1A1A1A}
+.ph.dark{--bg:#15131F;--surface:#221F30;--text:#F5F1E8;--muted:#BDB6C9;--ink:#F5F1E8}
+@media(max-width:600px){.frames>figure{width:263px}.ph{transform:scale(.675);margin-bottom:-274px}}
+.grow{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.title{font:800 30px/1.15 Unbounded,Rubik,sans-serif;text-align:center;margin:0;text-wrap:balance}
+.body{font-size:16px;font-weight:500;line-height:1.4;color:var(--muted);text-align:center;margin:0}
+.btn{height:58px;border-radius:18px;border:2.5px solid var(--on);color:var(--on);box-shadow:4px 4px 0 var(--ink);
+  font:700 16px Rubik,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;margin-right:4px;white-space:nowrap}
+.btn.lime{background:var(--lime)}.btn.keep{background:var(--keep)}.btn.del{background:var(--del)}
+.btn.out{background:transparent;border-color:var(--ink);color:var(--text);box-shadow:none}
+.btns{display:flex;flex-direction:column;gap:10px}
+.badge{width:92px;height:92px;border-radius:46px;border:3px solid var(--on);box-shadow:5px 5px 0 var(--ink);
+  display:flex;align-items:center;justify-content:center;color:var(--on);flex:none}
+.dot{width:44px;height:44px;border-radius:22px;border:2px solid var(--on);display:flex;align-items:center;justify-content:center;color:var(--on);flex:none}
+.dot.plain{background:var(--surface);border-color:var(--ink);color:var(--text)}
+.pts{align-self:stretch;display:flex;flex-direction:column;gap:12px;padding-top:10px}
+.pt{display:flex;gap:12px;align-items:center;font-size:15px;font-weight:500}
+.link{font:700 16px Rubik;text-decoration:underline;color:var(--text);min-height:44px;display:flex;align-items:center}
+.top{display:flex;align-items:center;gap:10px}
+.pill{height:44px;padding:0 12px 0 16px;border-radius:22px;border:2px solid var(--ink);background:var(--surface);
+  font-weight:700;font-size:16px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.chip{height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--on);background:var(--lime);color:var(--on);
+  display:flex;align-items:center;gap:6px;white-space:nowrap;margin-left:auto}
+.chip b{font:800 16px Unbounded,Rubik}.chip span{font-size:13px;font-weight:600}
+.stats{align-self:stretch;display:flex;gap:12px;padding-right:4px}
+.stat{flex:1;padding:12px 14px;border-radius:16px;border:2px solid var(--ink);background:var(--surface);box-shadow:4px 4px 0 var(--ink);display:flex;flex-direction:column;gap:2px}
+.stat b{font:800 22px/1.15 Unbounded,Rubik;white-space:nowrap}.stat span{font-size:12px;font-weight:600;color:var(--muted)}
+.big{align-self:stretch;margin-right:6px;padding:18px 20px;border-radius:22px;border:2.5px solid var(--on);background:var(--lime);color:var(--on);box-shadow:6px 6px 0 var(--ink);text-align:center}
+.big b{display:block;font:800 44px/1.1 Unbounded,Rubik;white-space:nowrap}.big span{font-size:15px;font-weight:600}
+.empty{align-self:stretch;flex:1;min-height:0;margin:4px 6px 6px 0;border-radius:24px;border:2.5px dashed var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px}
+.prog{height:10px;border-radius:5px;border:2px solid var(--ink);background:var(--surface);overflow:hidden}.prog i{display:block;height:100%;background:var(--ink)}
+.cap{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--muted);margin-top:6px}
+.stack{position:relative;width:200px;height:170px;flex:none}
+.card{position:absolute;top:14px;width:118px;height:140px;border-radius:16px;border:2.5px solid var(--ink);background:var(--surface);box-shadow:6px 6px 0 var(--ink);padding:12px;display:flex;flex-direction:column}
+.tags{display:flex;gap:6px}.tag{width:30px;height:30px;border-radius:8px;border:2px solid var(--on);display:flex;align-items:center;justify-content:center;color:var(--on)}
+.ln{height:3px;border-radius:2px;background:var(--ink);margin-top:10px}
+svg{display:block}
+@media(prefers-reduced-motion:no-preference){.rays{animation:spin 14s linear infinite;transform-origin:66px 66px}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Новые экраны SwipeGallery</h1>
+  <p class="lead">Экраны, которых не было в макете «E · Яркий счёт», нарисованы теми же токенами: обводки ink, жёсткие тени без размытия, Unbounded 800 и Rubik. Каждый экран в светлой и тёмной теме, 390 × 844 pt. Тексты — из <code>design/strings/strings.ru.json</code>.</p>
+</header>
+<main class="band" id="screens" style="padding-top:0"></main>
+<p class="band note">Числа на экранах «Всё разобрано» (2,6 ГБ, 1 248, 12) — пример; в приложении реальные данные.</p>
+
+<script>
+{
+const I={
+  left:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+  right:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  check:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  bigcheck:'<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  undo:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+  shield:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/></svg>',
+  lock:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 11h12v9H6z"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>',
+  photos:'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16v13H4z"/><path d="M4 16l5-5 4 4 2-2 5 5"/><path d="M15.5 9.5h.01" stroke-width="3"/></svg>',
+  chev:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
+  trash:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>'
+};
+const top=(album,freed)=>`<div class="top"><div class="pill">${album}${I.chev}</div><div class="chip"><b>${freed}</b><span>освобождено</span></div></div>`;
+const rays=`<svg class="rays" width="132" height="132" viewBox="0 0 132 132" style="position:absolute;inset:0"><g stroke="var(--ink)" stroke-width="3" stroke-linecap="round"><path d="M66 2v12M66 118v12M2 66h12M118 66h12M20.7 20.7l8.5 8.5M102.8 102.8l8.5 8.5M20.7 111.3l8.5-8.5M102.8 29.2l8.5-8.5"/></g></svg>`;
+
+const screens=[
+ {name:'Объяснение и запрос доступа',notes:['Первый запуск, до системного диалога. Иллюстрация — карточка-стикер с метками ← и → (идея иконки с E-Style).','Кнопка открывает системный запрос доступа к фото. После выдачи доступа — главный экран с подсказкой-анимацией (5.3).'],
+  html:()=>`<div class="grow"><div class="stack">
+   <div class="card" style="left:22px;transform:rotate(-8deg)"><div class="tags"><span class="tag" style="background:var(--del)">${I.left}</span><span class="tag" style="background:var(--keep)">${I.right}</span></div><div style="flex:1"></div><div class="ln" style="width:72px"></div><div class="ln" style="width:48px"></div></div>
+   <div class="card" style="left:62px;transform:rotate(6deg)"><div class="tags"><span class="tag" style="background:var(--del)">${I.left}</span><span class="tag" style="background:var(--keep)">${I.right}</span></div><div style="flex:1"></div><div class="ln" style="width:72px"></div><div class="ln" style="width:48px"></div></div></div>
+   <h1 class="title">Разбери галерею свайпами</h1>
+   <div class="pts">
+    <div class="pt"><span class="dot" style="background:var(--del)">${I.left}</span>Влево — удалить, вправо — оставить</div>
+    <div class="pt"><span class="dot plain">${I.undo}</span>Касание фото возвращает последнее решение</div>
+    <div class="pt"><span class="dot" style="background:var(--lime)">${I.check}</span>Ничего не удаляется сразу: вы проверите всё перед удалением</div>
+    <div class="pt"><span class="dot" style="background:var(--keep)">${I.shield}</span>Фото и видео не покидают телефон</div></div></div>
+   <div class="btns"><div class="btn lime">Дать доступ к фото ${I.right}</div></div>`},
+ {name:'Нет доступа',notes:['Пользователь отказал в системном диалоге или доступ ограничен устройством.','iOS: «Открыть настройки» ведёт в настройки приложения. Android: если система ещё готова показать диалог, вторая кнопка повторяет запрос.'],
+  html:()=>`<div class="grow"><div class="badge" style="background:var(--del)">${I.lock}</div>
+   <h1 class="title">Нет доступа к фото</h1>
+   <p class="body">SwipeGallery показывает снимки по одному, и для этого нужен доступ к галерее. Разрешите его в настройках.</p></div>
+   <div class="btns"><div class="btn lime">Открыть настройки ${I.right}</div></div>`},
+ {name:'Ограниченный доступ',notes:['iOS «Выбранные фото» и Android 14+ частичный доступ.','«Разобрать выбранные» — главный экран только с разрешёнными снимками. «Выбрать ещё фото» — системный выбор. Ссылка ведёт в настройки, чтобы открыть всю галерею.'],
+  html:()=>`<div class="grow"><div class="badge" style="background:var(--lime)">${I.photos}</div>
+   <h1 class="title">Доступ только к части фото</h1>
+   <p class="body">Вы разрешили доступ к выбранным снимкам. Можно разобрать их или открыть доступ ко всей галерее.</p>
+   <div class="link">Открыть настройки</div></div>
+   <div class="btns"><div class="btn keep">Разобрать выбранные ${I.right}</div><div class="btn out">Выбрать ещё фото</div></div>`},
+ {name:'Всё разобрано',notes:['В текущем альбоме не осталось неразобранных снимков. Верх главного экрана остаётся: можно сменить альбом.','Тот же круг с лучами, что на «Готово», без конфетти. Если есть отмеченные — первая кнопка «Проверить отмеченные (N)» открывает шторку, иначе её нет.'],
+  html:()=>`${top('Все фото','2,6 ГБ')}<div><div class="prog"><i style="width:100%"></i></div><div class="cap"><span>Разобрано 1 248 из 1 248</span></div></div>
+   <div class="grow"><div style="position:relative;width:132px;height:132px;display:flex;align-items:center;justify-content:center">${rays}<div class="badge" style="background:var(--lime)">${I.bigcheck}</div></div>
+   <h1 class="title">Всё разобрано!</h1><p class="body">В альбоме «Все фото» не осталось снимков для разбора.</p>
+   <div class="stats"><div class="stat"><b>2,6 ГБ</b><span>освобождено за всё время</span></div><div class="stat"><b>1 236</b><span>оставлено</span></div></div></div>
+   <div class="btns"><div class="btn del">${I.trash} Проверить отмеченные (12)</div><div class="btn out">Выбрать другой альбом</div></div>`},
+ {name:'Пустой альбом',notes:['Альбом без фото и видео (например, пустой пользовательский альбом).','Вместо медиа-карточки — пустая карточка с пунктирной обводкой ink. Нижний ряд кнопок скрыт, чтобы не предлагать бессмысленных действий.'],
+  html:()=>`${top('Путешествия','0 МБ')}<div><div class="prog"><i style="width:0"></i></div><div class="cap"><span>Разобрано 0 из 0</span></div></div>
+   <div class="empty"><div class="badge" style="background:var(--surface);border-color:var(--ink);color:var(--text)">${I.photos}</div>
+   <h1 class="title" style="font-size:22px">Здесь пусто</h1><p class="body">В альбоме «Путешествия» нет фото и видео.</p></div>
+   <div class="btns"><div class="btn lime">Другой альбом ${I.chev}</div></div>`}
+];
+document.getElementById('screens').innerHTML=screens.map((s,i)=>`
+ <section class="screen" id="s${i+1}">
+  <div><h2>${s.name}</h2>${s.notes.map(n=>`<p>${n}</p>`).join('')}</div>
+  <div class="frames">${['light','dark'].map(t=>`<figure><div class="ph ${t}" role="img" aria-label="${s.name}, ${t==='light'?'светлая':'тёмная'} тема">${s.html()}</div><figcaption>${t==='light'?'Светлая':'Тёмная'}</figcaption></figure>`).join('')}</div>
+ </section>`).join('');
+}
+</script>
+</body>
+</html>

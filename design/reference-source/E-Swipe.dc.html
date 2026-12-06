@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>E · Разбор</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&amp;family=Rubik:wght@500;600;700&amp;family=Noto+Sans+JP:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes sgCard{0%,8%{transform:none}20%,24%{transform:translateX(110px) rotate(9deg)}34%{transform:none}44%,48%{transform:translateX(-110px) rotate(-9deg)}58%,100%{transform:none}}
+@keyframes sgBehind{0%,8%{transform:scale(0.94)}20%,24%{transform:scale(0.98)}34%{transform:scale(0.94)}44%,48%{transform:scale(0.98)}58%,100%{transform:scale(0.94)}}
+@keyframes sgKeep{0%,8%{opacity:0}20%,24%{opacity:1}34%,100%{opacity:0}}
+@keyframes sgDel{0%,34%{opacity:0}44%,48%{opacity:1}58%,100%{opacity:0}}
+@keyframes sgFinger{0%{opacity:0;transform:translateX(0) scale(1.25)}6%{opacity:1;transform:translateX(0) scale(1)}20%{opacity:1;transform:translateX(100px) scale(1)}26%{opacity:0;transform:translateX(100px) scale(1)}30%{opacity:0;transform:translateX(0) scale(1.25)}34%{opacity:1;transform:translateX(0) scale(1)}46%{opacity:1;transform:translateX(-100px) scale(1)}52%,100%{opacity:0;transform:translateX(-100px) scale(1)}}
+@keyframes sgBtn{0%,60%{transform:scale(1)}66%{transform:scale(1.3)}72%{transform:scale(1.06)}78%{transform:scale(1.3)}86%,100%{transform:scale(1)}}
+@keyframes sgGlow{0%,60%{opacity:0;transform:scale(1)}63%{opacity:1;transform:scale(1)}72%{opacity:0;transform:scale(1.7)}74%{opacity:1;transform:scale(1)}84%{opacity:0;transform:scale(1.7)}100%{opacity:0;transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.sg-anim{animation:none !important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 54px 18px 30px; display: flex; flex-direction: column; gap: 12px; background: {{t.bg}}; color: {{t.text}}; font-family: Rubik, 'Noto Sans JP', system-ui, sans-serif; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 10px">
+<button aria-label="Выбрать альбом: {{ albumName }}" aria-expanded="{{ menuOpen }}" onClick="{{ toggleMenu }}" style="height: 44px; padding: 0 12px 0 16px; border-radius: 22px; border: 2px solid {{t.ink}}; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 4px; cursor: pointer; min-width: 0">
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ albumName }}</span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+</button>
+<div style="flex: 1"></div>
+<div style="height: 44px; padding: 0 14px; box-sizing: border-box; border-radius: 22px; border: 2px solid #1A1A1A; background: #C6F432; color: #1A1A1A; display: flex; align-items: center; gap: 6px; white-space: nowrap">
+<span style="font-family: Unbounded, Rubik, sans-serif; font-size: 16px; font-weight: 800">{{ freed }}</span>
+<span style="font-size: 13px; font-weight: 600">освобождено</span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="height: 10px; border-radius: 5px; border: 2px solid {{t.ink}}; background: {{t.surface}}; overflow: hidden">
+<div style="width: {{ progress }}; height: 100%; background: {{t.ink}}"></div>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 12px; font-weight: 600; color: {{t.muted}}; flex-wrap: wrap">
+<span>{{ doneText }}</span>
+<sc-if value="{{ notHint }}" hint-placeholder-val="{{ true }}"><span>14 подряд</span></sc-if>
+</div>
+</div>
+
+<div style="flex: 1; min-height: 0; position: relative; margin: 4px 6px 6px 0">
+<div class="sg-anim" aria-hidden="true" style="position: absolute; inset: 0; border-radius: 24px; border: 2.5px solid {{t.ink}}; overflow: hidden; background: #2B3A4A; transform: scale(0.94); animation: {{ anim.behind }}">
+<svg viewBox="0 0 350 560" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" style="display: block">
+<rect width="350" height="560" fill="#3E5468"/>
+<rect x="20" y="200" width="70" height="250" fill="#1A2430"/>
+<rect x="100" y="150" width="60" height="300" fill="#141C26"/>
+<rect x="170" y="230" width="80" height="220" fill="#1E2A37"/>
+<rect x="260" y="180" width="72" height="270" fill="#162029"/>
+<g fill="#F2C46D"><rect x="36" y="230" width="9" height="12"/><rect x="62" y="270" width="9" height="12"/><rect x="116" y="190" width="9" height="12"/><rect x="138" y="250" width="9" height="12"/><rect x="190" y="260" width="9" height="12"/><rect x="222" y="300" width="9" height="12"/><rect x="276" y="220" width="9" height="12"/><rect x="304" y="290" width="9" height="12"/></g>
+<rect y="450" width="350" height="110" fill="#101820"/>
+</svg>
+</div>
+<div class="sg-anim" style="position: absolute; inset: 0; border-radius: 24px; border: 2.5px solid {{t.ink}}; box-shadow: 6px 6px 0 {{t.ink}}; overflow: hidden; transform-origin: 50% 110%; animation: {{ anim.card }}">
+<button aria-label="{{ mediaLabel }}" style="position: absolute; inset: 0; border: 0; padding: 0; background: #F2B585; cursor: pointer; display: block">
+<sc-if value="{{ isPhoto }}" hint-placeholder-val="{{ true }}">
+<svg viewBox="0 0 350 560" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true" style="display: block">
+<rect width="350" height="560" fill="#9FC3E6"/>
+<rect y="160" width="350" height="150" fill="#C9DDF0"/>
+<path d="M0 300 L70 200 L120 250 L190 150 L260 230 L350 180 L350 560 L0 560 Z" fill="#7E8FB0"/>
+<path d="M190 150 L215 178 L200 176 L190 190 L178 176 L168 178 Z" fill="#FFFFFF"/>
+<path d="M0 360 L90 290 L170 340 L260 280 L350 320 L350 560 L0 560 Z" fill="#4F6B5A"/>
+<path d="M0 420 L350 400 L350 560 L0 560 Z" fill="#3B5A47"/>
+<path d="M40 420 l14 -40 l14 40 Z M80 418 l12 -34 l12 34 Z M280 405 l14 -42 l14 42 Z M310 404 l11 -30 l11 30 Z" fill="#26402F"/>
+</svg>
+</sc-if>
+<sc-if value="{{ video }}" hint-placeholder-val="{{ false }}">
+<svg viewBox="0 0 350 560" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true" style="display: block">
+<rect width="350" height="560" fill="#F4C79A"/>
+<rect width="350" height="280" fill="#F2B585"/>
+<circle cx="230" cy="245" r="46" fill="#FFE3BD"/>
+<rect y="280" width="350" height="280" fill="#2E6F8E"/>
+<rect x="180" y="300" width="100" height="4" rx="2" fill="#FFE3BD" opacity="0.8"/>
+<rect x="198" y="318" width="64" height="4" rx="2" fill="#FFE3BD" opacity="0.6"/>
+<path d="M0 430 Q 60 405 120 430 T 240 430 T 350 430 L350 560 L0 560 Z" fill="#245B75"/>
+</svg>
+</sc-if>
+</button>
+<sc-if value="{{ hint }}" hint-placeholder-val="{{ false }}">
+<div class="sg-anim" aria-hidden="true" style="position: absolute; inset: 0; background: rgba(34,197,94,0.38); opacity: 0; pointer-events: none; animation: {{ anim.keep }}">
+<span style="position: absolute; top: 22px; left: 18px; padding: 6px 14px; border-radius: 14px; border: 2.5px solid #1A1A1A; background: #22C55E; color: #1A1A1A; font-family: Unbounded, Rubik, sans-serif; font-size: 18px; font-weight: 800; transform: rotate(-10deg)">ОСТАВИТЬ</span>
+</div>
+<div class="sg-anim" aria-hidden="true" style="position: absolute; inset: 0; background: rgba(239,68,68,0.38); opacity: 0; pointer-events: none; animation: {{ anim.del }}">
+<span style="position: absolute; top: 22px; right: 18px; padding: 6px 14px; border-radius: 14px; border: 2.5px solid #1A1A1A; background: #EF4444; color: #1A1A1A; font-family: Unbounded, Rubik, sans-serif; font-size: 18px; font-weight: 800; transform: rotate(10deg)">УДАЛИТЬ</span>
+</div>
+</sc-if>
+
+<sc-if value="{{ video }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; top: 12px; left: 12px; height: 32px; padding: 0 12px; border-radius: 16px; border: 2px solid #1A1A1A; background: #FFFFFF; color: #1A1A1A; display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; box-sizing: border-box">
+<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+<span>0:24</span>
+</div>
+<button aria-label="{{ soundLabel }}" aria-pressed="{{ muted }}" onClick="{{ toggleMute }}" style="position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; border-radius: 22px; border: 2px solid #1A1A1A; background: #FFFFFF; color: #1A1A1A; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<sc-if value="{{ soundOn }}" hint-placeholder-val="{{ true }}">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+</sc-if>
+<sc-if value="{{ muted }}" hint-placeholder-val="{{ false }}">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+</sc-if>
+</button>
+</sc-if>
+
+<div style="position: absolute; left: 10px; right: 10px; bottom: 10px; padding: 10px 8px 10px 14px; border-radius: 16px; border: 2px solid #1A1A1A; background: #FFFFFF; color: #1A1A1A; display: flex; align-items: center; gap: 8px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 15px; font-weight: 700">{{ dateText }}</span>
+<span style="font-size: 12px; font-weight: 600; color: #4A453D">{{ metaText }}</span>
+<sc-if value="{{ video }}" hint-placeholder-val="{{ false }}">
+<div style="height: 4px; margin-top: 5px; border-radius: 2px; background: #E5E0D6; overflow: hidden"><div style="width: 33%; height: 100%; background: #1A1A1A"></div></div>
+</sc-if>
+</div>
+<button aria-label="{{ favLabel }}" aria-pressed="{{ fav }}" onClick="{{ toggleFav }}" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: transparent; color: #E11D48; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<sc-if value="{{ fav }}" hint-placeholder-val="{{ false }}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+</sc-if>
+<sc-if value="{{ notFav }}" hint-placeholder-val="{{ true }}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+</sc-if>
+</button>
+</div>
+</div>
+<sc-if value="{{ hint }}" hint-placeholder-val="{{ false }}">
+<div class="sg-anim" aria-hidden="true" style="position: absolute; top: 44%; left: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 30px; border: 3px solid #FFFFFF; background: rgba(255,255,255,0.45); box-shadow: 0 4px 14px rgba(0,0,0,0.25); opacity: 0; pointer-events: none; animation: {{ anim.finger }}"></div>
+</sc-if>
+</div>
+
+<div style="display: flex; gap: 12px; align-items: center; padding-right: 4px">
+<button style="flex: 1; min-width: 0; height: 58px; padding: 0 8px; border-radius: 18px; border: 2.5px solid #1A1A1A; background: #FF7A45; color: #1A1A1A; box-shadow: 4px 4px 0 {{t.ink}}; font: inherit; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Удалить</span>
+</button>
+<button class="sg-anim" aria-label="{{ confirmLabel }}" style="position: relative; flex: none; animation: {{ anim.btn }}; width: 62px; height: 62px; border-radius: 31px; border: 2.5px solid #1A1A1A; background: #C6F432; color: #1A1A1A; box-shadow: 4px 4px 0 {{t.ink}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+<sc-if value="{{ hint }}" hint-placeholder-val="{{ false }}"><span class="sg-anim" aria-hidden="true" style="position: absolute; inset: -4px; border-radius: 50%; border: 4px solid {{t.glow}}; opacity: 0; pointer-events: none; animation: {{ anim.glow }}"></span></sc-if>
+<sc-if value="{{ notHint }}" hint-placeholder-val="{{ true }}"><span style="position: absolute; top: -8px; right: -10px; min-width: 26px; height: 26px; padding: 0 6px; box-sizing: border-box; border-radius: 13px; border: 2px solid #1A1A1A; background: #FF7A45; color: #1A1A1A; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">12</span></sc-if>
+</button>
+<button style="flex: 1; min-width: 0; height: 58px; padding: 0 8px; border-radius: 18px; border: 2.5px solid #1A1A1A; background: #22C55E; color: #1A1A1A; box-shadow: 4px 4px 0 {{t.ink}}; font: inherit; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer">
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Оставить</span>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+</button>
+</div>
+<sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+<button aria-label="Закрыть меню" onClick="{{ closeMenu }}" style="position: absolute; inset: 0; border: 0; padding: 0; background: rgba(10,8,20,0.28); cursor: default"></button>
+<div role="menu" aria-label="Альбомы" style="position: absolute; top: 106px; left: 18px; width: 264px; box-sizing: border-box; padding: 6px; border-radius: 22px; border: 2.5px solid {{t.ink}}; background: {{t.surface}}; box-shadow: 6px 6px 0 {{t.ink}}; display: flex; flex-direction: column; gap: 2px; transform-origin: 0 0">
+<sc-for list="{{ albums }}" as="al" hint-placeholder-count="6">
+<button role="menuitemradio" aria-checked="{{ al.sel }}" onClick="{{ al.pick }}" style="min-height: 48px; padding: 6px 10px 6px 8px; border-radius: 16px; border: 2px solid {{al.border}}; background: {{al.bg}}; color: {{al.color}}; font: inherit; font-size: 16px; font-weight: 700; text-align: left; display: flex; align-items: center; gap: 10px; cursor: pointer">
+<span aria-hidden="true" style="flex: none; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{ al.sel }}" hint-placeholder-val="{{ false }}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+</sc-if>
+</span>
+<span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ al.name }}</span>
+<span style="flex: none; font-size: 13px; font-weight: 600; color: {{al.countColor}}">{{ al.count }}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"video":{"editor":"boolean","default":false},"albumMenu":{"editor":"boolean","default":false},"onboarding":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const dark = this.props.dark ?? false;
+const video = this.props.video ?? false;
+const hint = this.props.onboarding ?? false;
+const loop = '7s ease-in-out infinite';
+const anim = hint
+? { card: 'sgCard ' + loop, behind: 'sgBehind ' + loop, keep: 'sgKeep ' + loop, del: 'sgDel ' + loop, finger: 'sgFinger ' + loop, btn: 'sgBtn ' + loop, glow: 'sgGlow ' + loop }
+: { card: 'none', behind: 'none', keep: 'none', del: 'none', finger: 'none', btn: 'none', glow: 'none' };
+const s = this.state || {};
+const menuOpen = s.menuOpen ?? (this.props.albumMenu ?? false);
+const albumName = s.album ?? (video ? 'Видео' : 'Все фото');
+const albumList = [['Все фото', '3 900'], ['Недавние', '412'], ['Избранное', '86'], ['Видео', '214'], ['Скриншоты', '538'], ['Селфи', '127']];
+const muted = !!s.muted;
+const fav = !!s.fav;
+const t = dark
+? { bg: '#15131F', surface: '#221F30', text: '#F5F1E8', muted: '#BDB6C9', ink: '#F5F1E8', glow: '#C6F432' }
+: { bg: '#FFF6E6', surface: '#FFFFFF', text: '#1A1A1A', muted: '#5C554A', ink: '#1A1A1A', glow: '#65A30D' };
+const albums = albumList.map((a) => {
+const sel = a[0] === albumName;
+return {
+name: a[0], count: a[1], sel,
+bg: sel ? '#C6F432' : 'transparent',
+border: sel ? '#1A1A1A' : 'transparent',
+color: sel ? '#1A1A1A' : t.text,
+countColor: sel ? '#1A1A1A' : t.muted,
+pick: () => this.setState({ album: a[0], menuOpen: false })
+};
+});
+return {
+t,
+video,
+hint,
+notHint: !hint,
+anim,
+freed: hint ? '0 МБ' : '2,4 ГБ',
+progress: hint ? '0%' : '68%',
+doneText: hint ? 'Разобрано 0 из 3 900' : 'Разобрано 2 652 из 3 900',
+confirmLabel: hint ? 'Проверить отмеченные и удалить' : 'Проверить и удалить отмеченные: 12',
+isPhoto: !video,
+albumName,
+menuOpen,
+toggleMenu: () => this.setState({ menuOpen: !menuOpen }),
+closeMenu: () => this.setState({ menuOpen: false }),
+albums,
+mediaLabel: video ? 'Видео, 24 секунды. Нажмите, чтобы вернуть предыдущее' : 'Фото от 9 ноября 2026. Нажмите, чтобы вернуть предыдущее',
+dateText: video ? '2 ноября 2026, 19:05' : '9 ноября 2026, 18:42',
+metaText: video ? 'Капчагай · MOV · 48 МБ' : 'Алматы, Медеу · HEIC · 3,2 МБ',
+muted,
+soundOn: !muted,
+soundLabel: muted ? 'Включить звук' : 'Выключить звук',
+toggleMute: () => this.setState({ muted: !muted }),
+fav,
+notFav: !fav,
+favLabel: fav ? 'Убрать из избранного' : 'В избранное',
+toggleFav: () => this.setState({ fav: !fav })
+};
+}
+}
+</script>
+</body>
+</html>

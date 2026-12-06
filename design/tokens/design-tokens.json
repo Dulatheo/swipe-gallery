@@ -1,0 +1,273 @@
+{
+  "name": "SwipeGallery · E · Яркий счёт",
+  "color": {
+    "accent": {
+      "lime": "#C6F432",
+      "delete": "#FF7A45",
+      "keep": "#22C55E",
+      "onAccent": "#1A1A1A"
+    },
+    "light": {
+      "background": "#FFF6E6",
+      "surface": "#FFFFFF",
+      "text": "#1A1A1A",
+      "textSecondary": "#5C554A",
+      "ink": "#1A1A1A",
+      "ringGlow": "#65A30D",
+      "sheetBackdrop": "#5E574C",
+      "sheetGrabber": "#B8AF9F"
+    },
+    "dark": {
+      "background": "#15131F",
+      "surface": "#221F30",
+      "text": "#F5F1E8",
+      "textSecondary": "#BDB6C9",
+      "ink": "#F5F1E8",
+      "ringGlow": "#C6F432",
+      "sheetBackdrop": "#07060B",
+      "sheetGrabber": "#5A5470"
+    },
+    "fixed": {
+      "infoPanelBackground": "#FFFFFF",
+      "infoPanelText": "#1A1A1A",
+      "infoPanelTextSecondary": "#4A453D",
+      "infoPanelTrack": "#E5E0D6",
+      "favorite": "#E11D48",
+      "swipeKeepOverlay": "rgba(34,197,94,0.38)",
+      "swipeKeepStamp": "#22C55E",
+      "swipeDeleteOverlay": "rgba(239,68,68,0.38)",
+      "swipeDeleteStamp": "#EF4444",
+      "selectedRing": "#C6F432",
+      "unselectedRingBorder": "#FFFFFF",
+      "unselectedRingFill": "rgba(26,26,26,0.28)",
+      "selectedCardShade": "rgba(198,244,50,0.18)",
+      "unselectedCardShade": "rgba(0,0,0,0.12)",
+      "alertScrim": "rgba(10,8,20,0.55)",
+      "menuScrim": "rgba(10,8,20,0.28)",
+      "confetti": [
+        "#C6F432",
+        "#FF7A45",
+        "#22C55E",
+        "#2A62F0",
+        "#FFFFFF",
+        "#FFD23F"
+      ]
+    }
+  },
+  "typography": {
+    "display": {
+      "family": "Unbounded",
+      "weights": [
+        600,
+        800
+      ],
+      "fallback": [
+        "Noto Sans JP"
+      ]
+    },
+    "body": {
+      "family": "Rubik",
+      "weights": [
+        500,
+        600,
+        700
+      ],
+      "fallback": [
+        "Noto Sans JP"
+      ]
+    },
+    "scale": {
+      "bigNumber": {
+        "family": "display",
+        "size": 44,
+        "weight": 800
+      },
+      "title": {
+        "family": "display",
+        "size": 30,
+        "weight": 800
+      },
+      "sheetTitle": {
+        "family": "display",
+        "size": 22,
+        "weight": 800
+      },
+      "statNumber": {
+        "family": "display",
+        "size": 22,
+        "weight": 800
+      },
+      "alertTitle": {
+        "family": "display",
+        "size": 20,
+        "weight": 800
+      },
+      "stamp": {
+        "family": "display",
+        "size": 18,
+        "weight": 800
+      },
+      "chipNumber": {
+        "family": "display",
+        "size": 16,
+        "weight": 800
+      },
+      "button": {
+        "family": "body",
+        "size": 16,
+        "weight": 700
+      },
+      "albumName": {
+        "family": "body",
+        "size": 16,
+        "weight": 700
+      },
+      "date": {
+        "family": "body",
+        "size": 15,
+        "weight": 700
+      },
+      "caption": {
+        "family": "body",
+        "size": 13,
+        "weight": 600
+      },
+      "small": {
+        "family": "body",
+        "size": 12,
+        "weight": 600
+      },
+      "body": {
+        "family": "body",
+        "size": 16,
+        "weight": 500
+      },
+      "alertBody": {
+        "family": "body",
+        "size": 15,
+        "weight": 500
+      }
+    }
+  },
+  "shape": {
+    "borderWidth": {
+      "card": 2.5,
+      "chip": 2,
+      "circleButton": 3,
+      "thin": 1.5,
+      "glowRing": 4
+    },
+    "hardShadow": {
+      "large": {
+        "x": 6,
+        "y": 6,
+        "blur": 0,
+        "color": "ink"
+      },
+      "medium": {
+        "x": 4,
+        "y": 4,
+        "blur": 0,
+        "color": "ink"
+      },
+      "circle": {
+        "x": 5,
+        "y": 5,
+        "blur": 0,
+        "color": "ink"
+      }
+    },
+    "radius": {
+      "pill": 22,
+      "button": 18,
+      "alertButton": 16,
+      "mediaCard": 24,
+      "infoPanel": 16,
+      "sheetTop": 28,
+      "gridCell": 14,
+      "alert": 24,
+      "menu": 22,
+      "menuItem": 16,
+      "progress": 5,
+      "stamp": 14,
+      "durationPill": 16,
+      "durationPillSmall": 11,
+      "badge": 13,
+      "countPill": 14,
+      "bigCard": 22,
+      "statCard": 16,
+      "grabber": 3,
+      "tracker": 2
+    },
+    "size": {
+      "touchMin": 44,
+      "chipHeight": 44,
+      "buttonHeight": 58,
+      "alertButtonHeight": 54,
+      "confirmButton": 62,
+      "badge": 26,
+      "progressHeight": 10,
+      "durationPill": 32,
+      "selectRing": 38,
+      "menuWidth": 264,
+      "menuItemHeight": 48,
+      "doneCircle": 92,
+      "doneRays": 132,
+      "durationPillSmall": 22,
+      "countPill": 28,
+      "iconButton": 44,
+      "alertIcon": 52,
+      "grabberWidth": 44,
+      "grabberHeight": 5,
+      "sheetTopInset": 44,
+      "hintFinger": 60,
+      "trackerHeight": 4,
+      "alertMaxWidth": 330,
+      "icon": 20,
+      "iconLarge": 28
+    },
+    "spacing": {
+      "screenSide": 18,
+      "screenTop": 54,
+      "screenBottom": 30,
+      "gap": 12,
+      "gridGap": 10,
+      "infoPanelInset": 10,
+      "menuPadding": 6,
+      "alertPadding": 22,
+      "sheetGap": 14,
+      "doneGap": 18,
+      "small": 6,
+      "medium": 10
+    }
+  },
+  "motion": {
+    "hintLoopSeconds": 7,
+    "hintSwipeOffset": 110,
+    "hintSwipeRotationDegrees": 9,
+    "nextCardScale": {
+      "idle": 0.94,
+      "swiping": 0.98
+    },
+    "confirmPulseScale": 1.3,
+    "ringGlowMaxScale": 1.7,
+    "doneCheckPop": [
+      0,
+      1.2,
+      0.94,
+      1
+    ],
+    "confettiCount": 22,
+    "confettiFallSeconds": [
+      2.6,
+      4.0
+    ],
+    "respectReducedMotion": true,
+    "swipeThresholdFraction": 0.33,
+    "swipeVelocityThreshold": 800,
+    "swipeMaxRotationDegrees": 12,
+    "donePopSeconds": 0.6,
+    "doneRaysRotationSeconds": 14,
+    "disabledOpacity": 0.45
+  }
+}

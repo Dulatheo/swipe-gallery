@@ -1,0 +1,20 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CFBundleDisplayName" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "SwipeGallery" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "SwipeGallery" } }
+      }
+    },
+    "NSPhotoLibraryUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "SwipeGallery shows your photos and videos one by one so you can sort them. Nothing leaves your phone." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "SwipeGallery показывает фото и видео по одному, чтобы вы могли их разобрать. Ничего не покидает телефон." } }
+      }
+    }
+  },
+  "version" : "1.0"
+}

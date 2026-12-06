@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>E · Удаление завершено</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&amp;family=Rubik:wght@500;600;700&amp;family=Noto+Sans+JP:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+@keyframes sgFall{0%{transform:translateY(-80px) rotate(0deg);opacity:1}85%{opacity:1}100%{transform:translateY(900px) rotate(540deg);opacity:0}}
+@keyframes sgPop{0%{transform:scale(0) rotate(-20deg)}8%{transform:scale(1.2) rotate(6deg)}13%{transform:scale(0.94) rotate(-3deg)}18%,100%{transform:scale(1) rotate(0deg)}}
+@keyframes sgRise{0%,6%{opacity:0;transform:translateY(24px)}16%,100%{opacity:1;transform:none}}
+@keyframes sgRise2{0%,12%{opacity:0;transform:translateY(24px)}22%,100%{opacity:1;transform:none}}
+@keyframes sgRise3{0%,18%{opacity:0;transform:translateY(24px)}28%,100%{opacity:1;transform:none}}
+@keyframes sgRays{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.sg-anim{animation:none !important}.sg-confetti{display:none}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.text}}; font-family: Rubik, 'Noto Sans JP', system-ui, sans-serif">
+
+<div class="sg-confetti" aria-hidden="true" style="position: absolute; inset: 0; pointer-events: none">
+<sc-for list="{{ confetti }}" as="c" hint-placeholder-count="0">
+<span class="sg-anim" style="position: absolute; top: 0; left: {{c.left}}; width: {{c.w}}; height: {{c.h}}; border-radius: {{c.r}}; border: 2px solid #1A1A1A; background: {{c.color}}; opacity: 0; animation: {{c.anim}}"></span>
+</sc-for>
+</div>
+
+<div style="position: absolute; inset: 0; box-sizing: border-box; padding: 54px 18px 30px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: flex-end">
+<button aria-label="Закрыть" style="width: 44px; height: 44px; border-radius: 22px; border: 2px solid {{t.ink}}; background: {{t.surface}}; color: {{t.text}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+</button>
+</div>
+
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px">
+<div style="position: relative; width: 132px; height: 132px; display: flex; align-items: center; justify-content: center">
+<svg class="sg-anim" width="132" height="132" viewBox="0 0 132 132" aria-hidden="true" style="position: absolute; inset: 0; animation: sgRays 14s linear infinite">
+<g stroke="{{t.ink}}" stroke-width="3" stroke-linecap="round"><path d="M66 2v12M66 118v12M2 66h12M118 66h12M20.7 20.7l8.5 8.5M102.8 102.8l8.5 8.5M20.7 111.3l8.5-8.5M102.8 29.2l8.5-8.5"/></g>
+</svg>
+<div class="sg-anim" style="width: 92px; height: 92px; border-radius: 46px; border: 3px solid #1A1A1A; background: #C6F432; color: #1A1A1A; box-shadow: 5px 5px 0 {{t.ink}}; display: flex; align-items: center; justify-content: center; animation: sgPop 6s ease-out infinite">
+<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+</div>
+</div>
+
+<div class="sg-anim" style="display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; animation: sgRise 6s ease-out infinite">
+<h1 style="margin: 0; font-family: Unbounded, Rubik, sans-serif; font-size: 30px; line-height: 1.15; font-weight: 800">Готово!</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.4; font-weight: 500; color: {{t.muted}}">Галерея стала легче. Отличная работа!</p>
+</div>
+
+<div class="sg-anim" style="align-self: stretch; margin-right: 6px; padding: 18px 20px; border-radius: 22px; border: 2.5px solid #1A1A1A; background: #C6F432; color: #1A1A1A; box-shadow: 6px 6px 0 {{t.ink}}; display: flex; flex-direction: column; align-items: center; gap: 2px; animation: sgRise2 6s ease-out infinite">
+<span style="font-family: Unbounded, Rubik, sans-serif; font-size: 44px; line-height: 1.1; font-weight: 800; white-space: nowrap">186 МБ</span>
+<span style="font-size: 15px; font-weight: 600">освобождено</span>
+</div>
+
+<div class="sg-anim" style="align-self: stretch; display: flex; gap: 12px; padding-right: 4px; animation: sgRise3 6s ease-out infinite">
+<div style="flex: 1; min-width: 0; padding: 12px 14px; border-radius: 16px; border: 2px solid {{t.ink}}; background: {{t.surface}}; box-shadow: 4px 4px 0 {{t.ink}}; display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: Unbounded, Rubik, sans-serif; font-size: 22px; font-weight: 800; line-height: 1.15">12</span>
+<span style="font-size: 12px; font-weight: 600; color: {{t.muted}}">удалено: 9 фото, 3 видео</span>
+</div>
+<div style="flex: 1; min-width: 0; padding: 12px 14px; border-radius: 16px; border: 2px solid {{t.ink}}; background: {{t.surface}}; box-shadow: 4px 4px 0 {{t.ink}}; display: flex; flex-direction: column; gap: 2px">
+<span style="font-family: Unbounded, Rubik, sans-serif; font-size: 22px; font-weight: 800; line-height: 1.15; white-space: nowrap">2,6 ГБ</span>
+<span style="font-size: 12px; font-weight: 600; color: {{t.muted}}">освобождено за всё время</span>
+</div>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; text-align: center; font-size: 12px; line-height: 1.4; font-weight: 600; color: {{t.muted}}">Ещё 30 дней удалённое лежит в «Недавно удалённых». Очистите этот альбом, чтобы место освободилось сразу.</p>
+<div style="padding-right: 4px">
+<button style="width: 100%; height: 58px; padding: 0 12px; border-radius: 18px; border: 2.5px solid #1A1A1A; background: #22C55E; color: #1A1A1A; box-shadow: 4px 4px 0 {{t.ink}}; font: inherit; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer">
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Продолжить разбор</span>
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+</button>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const dark = this.props.dark ?? false;
+const t = dark
+? { bg: '#15131F', surface: '#221F30', text: '#F5F1E8', muted: '#BDB6C9', ink: '#F5F1E8' }
+: { bg: '#FFF6E6', surface: '#FFFFFF', text: '#1A1A1A', muted: '#5C554A', ink: '#1A1A1A' };
+const colors = ['#C6F432', '#FF7A45', '#22C55E', '#2A62F0', '#FFFFFF', '#FFD23F'];
+const confetti = [];
+for (let i = 0; i < 22; i++) {
+const size = 10 + (i * 7) % 9;
+const shape = i % 3;
+confetti.push({
+left: ((i * 37 + 11) % 96) + '%',
+w: (shape === 2 ? size + 8 : size) + 'px',
+h: (shape === 2 ? 8 : size) + 'px',
+r: shape === 0 ? '50%' : '3px',
+color: colors[i % colors.length],
+anim: 'sgFall ' + (2.6 + (i % 5) * 0.35) + 's linear ' + ((i * 0.27) % 3).toFixed(2) + 's infinite'
+});
+}
+return { t, confetti };
+}
+}
+</script>
+</body>
+</html>

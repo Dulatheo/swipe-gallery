@@ -1,0 +1,106 @@
+{
+  "_note": "English translation. Keys must match strings.ru.json.",
+  "album": {
+    "all": "All photos"
+  },
+  "main": {
+    "freedLabel": "freed",
+    "progress": "Sorted {done} of {total}",
+    "delete": "Delete",
+    "keep": "Keep"
+  },
+  "swipe": {
+    "stampKeep": "KEEP",
+    "stampDelete": "DELETE"
+  },
+  "units": {
+    "mb": "MB",
+    "gb": "GB"
+  },
+  "review": {
+    "title": "To delete",
+    "summary": "{photos} and {videos} · frees {size}",
+    "select": "Select",
+    "cancelSelect": "Cancel",
+    "deleteAll": "Delete all",
+    "deleteSelected": "Delete ({n})",
+    "keepAll": "Keep",
+    "keepSelected": "Keep ({n})",
+    "footerDefault": "Your phone will ask you to confirm the deletion",
+    "footerSelecting": "Kept items go back to sorting; your phone confirms deletion separately"
+  },
+  "keepAlert": {
+    "title": "Keep all {n}?",
+    "body": "All the photos and videos you were going to delete will stay in your gallery. They go back to sorting so you can decide again.",
+    "confirm": "Yes, keep all",
+    "cancel": "Cancel"
+  },
+  "done": {
+    "title": "Done!",
+    "subtitle": "Your gallery is lighter. Great job!",
+    "freedLabel": "freed",
+    "deleted": "deleted: {photos}, {videos}",
+    "totalFreed": "freed all time",
+    "noteIos": "Deleted items stay in Recently Deleted for 30 days. Empty that album to free the space right away.",
+    "cta": "Keep sorting",
+    "noteAndroidTrash": "Deleted items stay in the gallery trash for 30 days. Empty the trash to free the space right away.",
+    "noteAndroidPermanent": "The files were permanently deleted from your phone."
+  },
+  "a11y": {
+    "pickAlbum": "Choose album: {album}",
+    "closeMenu": "Close menu",
+    "photoUndo": "Photo from {date}. Tap to undo the last decision",
+    "videoUndo": "Video, {duration}. Tap to undo the last decision",
+    "favorite": "Add to favorites",
+    "unfavorite": "Remove from favorites",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "close": "Close",
+    "confirmDeletion": "Review and delete marked items: {n}",
+    "confirmDeletionEmpty": "Review marked items and delete",
+    "sheetLabel": "Review before deleting",
+    "itemSelected": "{title}, selected",
+    "itemNotSelected": "{title}, not selected",
+    "deleteAction": "Delete",
+    "keepAction": "Keep"
+  },
+  "count": {
+    "photos": {
+      "one": "{n} photo",
+      "other": "{n} photos"
+    },
+    "videos": {
+      "one": "{n} video",
+      "other": "{n} videos"
+    }
+  },
+  "onboarding": {
+    "title": "Sort your gallery with swipes",
+    "swipe": "Left to delete, right to keep",
+    "undo": "Tap a photo to undo the last decision",
+    "safe": "Nothing is deleted right away: you review everything first",
+    "privacy": "Your photos and videos never leave your phone",
+    "cta": "Allow photo access"
+  },
+  "permission": {
+    "deniedTitle": "No access to photos",
+    "deniedBody": "SwipeGallery shows your shots one by one, so it needs access to your gallery. Allow it in Settings.",
+    "limitedTitle": "Access to some photos only",
+    "limitedBody": "You allowed access to selected shots. Sort them, or give access to the whole gallery.",
+    "openSettings": "Open Settings",
+    "selectMore": "Select more photos",
+    "continueLimited": "Sort selected"
+  },
+  "allDone": {
+    "title": "All sorted!",
+    "body": "There is nothing left to sort in “{album}”.",
+    "kept": "kept",
+    "review": "Review marked ({n})",
+    "otherAlbum": "Choose another album"
+  },
+  "emptyAlbum": {
+    "title": "Nothing here",
+    "body": "“{album}” has no photos or videos.",
+    "otherAlbum": "Another album"
+  }
+}
