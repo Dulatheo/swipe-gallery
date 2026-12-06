@@ -4,5 +4,6 @@ protocol DecisionStoring: Sendable {
     func save(_ decision: Decision) throws
     func remove(_ assetIds: [String]) throws
     func totalFreedBytes() throws -> Int64
-    func addFreedBytes(_ bytes: Int64) throws
+    /// Removes deleted items and adds the freed bytes in one transaction.
+    func commitDeletion(_ assetIds: [String], freedBytes: Int64) throws
 }

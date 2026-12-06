@@ -23,10 +23,10 @@ final class DecisionEngineTests: XCTestCase {
         XCTAssertNil(try engine.undo())
     }
 
-    func testUndoDoesNotCrossSessions() throws {
+    func testUndoDoesNotCrossSessions() async throws {
         let store = InMemoryDecisionStore([Decision(assetId: "old", state: .keep, decidedAt: .now)])
         let engine = DecisionEngine(store: store)
-        try engine.load()
+        try await engine.load()
         XCTAssertTrue(engine.isDecided("old"))
         XCTAssertNil(try engine.undo())
     }

@@ -41,6 +41,12 @@ abstract class DecisionDao {
         ids.chunked(MAX_BIND_ARGS).forEach { deleteChunk(it) }
     }
 
+    @Transaction
+    open suspend fun commitDeletion(ids: Collection<Long>, statKey: String, freedBytes: Long) {
+        delete(ids)
+        addToStat(statKey, freedBytes)
+    }
+
     @Query("SELECT value FROM stats WHERE `key` = :key")
     abstract suspend fun stat(key: String): Long?
 

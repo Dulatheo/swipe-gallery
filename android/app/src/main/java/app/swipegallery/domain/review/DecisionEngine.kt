@@ -70,8 +70,7 @@ class DecisionEngine(
 
     /** Called after the system confirmed the deletion. */
     suspend fun confirmDeleted(assetIds: Collection<Long>, freedBytes: Long) {
-        store.remove(assetIds)
-        store.addFreedBytes(freedBytes)
+        store.commitDeletion(assetIds, freedBytes)
         forget(assetIds)
         totalFreedBytes += freedBytes
     }

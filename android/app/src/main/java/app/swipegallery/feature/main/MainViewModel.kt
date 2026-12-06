@@ -68,10 +68,10 @@ class MainViewModel(
         }
         collection = loaded
         queue = ReviewQueue(loaded.count, loaded::idAt)
-        _state.update { it.copy(totalCount = loaded.count) }
-        refresh()
+        // Counted before any card is shown, so no swipe can happen against a stale snapshot.
         val decided = decidedCount(loaded, engine.decisions)
-        _state.update { it.copy(decidedCount = decided) }
+        _state.update { it.copy(totalCount = loaded.count, decidedCount = decided) }
+        refresh()
     }
 
     /** One pass over identifiers only, off the main thread; done once per album. */
@@ -87,7 +87,10 @@ class MainViewModel(
 
     private suspend fun decide(action: MainAction.Swiped) {
         val current = _state.value.current?.takeIf { it.id == action.id } ?: return
-        runCatching { engine.decide(current.id, action.direction.decision, current.index) }.getOrElse { return }
+        runCatching { engine.decide(current.id, action.direction.decision, current.index) }.getOrElse {
+            _state.update { it.copy(cardGeneration = it.cardGeneration + 1) }
+            return
+        }
         _state.update { it.copy(decidedCount = it.decidedCount + 1) }
         refresh()
     }

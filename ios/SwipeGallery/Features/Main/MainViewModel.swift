@@ -48,10 +48,14 @@ final class MainViewModel: ObservableObject {
 
     // MARK: - Loading
 
+    private var loadStarted = false
+
     private func load() async {
-        guard collection == nil else { return }
+        // `.task` can run again while the first load is still awaiting.
+        guard !loadStarted else { return }
+        loadStarted = true
         do {
-            try engine.load()
+            try await engine.load()
         } catch {
             state.phase = .failed
             return
@@ -60,8 +64,9 @@ final class MainViewModel: ObservableObject {
         self.collection = collection
         queue = ReviewQueue(count: collection.count, idAt: collection.id(at:))
         state.totalCount = collection.count
-        refresh()
+        // Counted before any card is shown, so no swipe can happen against a stale snapshot.
         state.decidedCount = await Self.decidedCount(in: collection, decisions: engine.decisions)
+        refresh()
     }
 
     /// One pass over identifiers only, off the main thread; done once per album.
@@ -80,6 +85,7 @@ final class MainViewModel: ObservableObject {
             try engine.decide(current.id, direction.decision, at: current.index)
             state.decidedCount += 1
         } catch {
+            state.cardGeneration += 1
             return
         }
         refresh()

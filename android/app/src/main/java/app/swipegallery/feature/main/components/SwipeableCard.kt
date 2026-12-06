@@ -105,7 +105,9 @@ fun SwipeableCard(
 
     fun settle() {
         currentOnProgress(0f)
-        scope.launch { offset.animateTo(0f, spring(dampingRatio = Spring.DampingRatioMediumBouncy)) }
+        scope.launch {
+            if (reduceMotion) offset.snapTo(0f) else offset.animateTo(0f, spring(dampingRatio = Spring.DampingRatioMediumBouncy))
+        }
     }
 
     LaunchedEffect(command) {

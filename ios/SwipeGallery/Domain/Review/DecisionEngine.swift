@@ -21,10 +21,22 @@ final class DecisionEngine {
         self.now = now
     }
 
-    func load() throws {
-        decisions = try store.loadAll()
-        pendingCount = decisions.values.lazy.filter { $0 == .pendingDelete }.count
-        totalFreedBytes = try store.totalFreedBytes()
+    private var loaded = false
+
+    /// Reads the whole table off the main actor (50 000 rows); loads once per process,
+    /// later calls keep the in-memory state shared by several screens.
+    /// Single-row writes stay synchronous: one WAL insert is well under a millisecond.
+    func load() async throws {
+        guard !loaded else { return }
+        let store = store
+        let (all, freed) = try await Task.detached(priority: .userInitiated) {
+            (try store.loadAll(), try store.totalFreedBytes())
+        }.value
+        guard !loaded else { return }
+        decisions = all
+        pendingCount = all.values.lazy.filter { $0 == .pendingDelete }.count
+        totalFreedBytes = freed
+        loaded = true
     }
 
     var pendingIds: [String] { decisions.filter { $0.value == .pendingDelete }.map(\.key) }
@@ -57,8 +69,7 @@ final class DecisionEngine {
 
     /// Called after the system confirmed the deletion.
     func confirmDeleted(_ assetIds: [String], freedBytes: Int64) throws {
-        try store.remove(assetIds)
-        try store.addFreedBytes(freedBytes)
+        try store.commitDeletion(assetIds, freedBytes: freedBytes)
         forget(assetIds)
         totalFreedBytes += freedBytes
     }

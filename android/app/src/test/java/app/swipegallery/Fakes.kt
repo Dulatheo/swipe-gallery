@@ -67,7 +67,21 @@ class InMemoryDecisionStore(
 
     override suspend fun totalFreedBytes() = freed
 
-    override suspend fun addFreedBytes(bytes: Long) {
-        freed += bytes
+    override suspend fun commitDeletion(assetIds: Collection<Long>, freedBytes: Long) {
+        assetIds.forEach { decisions.remove(it) }
+        freed += maxOf(0L, freedBytes)
     }
+}
+
+/** Reads work, every write fails. */
+class FailingStore : DecisionStore {
+    override suspend fun loadAll(): Map<Long, DecisionState> = emptyMap()
+
+    override suspend fun save(decision: Decision): Unit = throw IllegalStateException("disk full")
+
+    override suspend fun remove(assetIds: Collection<Long>): Unit = throw IllegalStateException("disk full")
+
+    override suspend fun totalFreedBytes() = 0L
+
+    override suspend fun commitDeletion(assetIds: Collection<Long>, freedBytes: Long): Unit = throw IllegalStateException("disk full")
 }

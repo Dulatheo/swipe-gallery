@@ -26,3 +26,13 @@ final class FakeImages: ImageProviding {
     func image(for id: String, targetSize: CGSize) async -> UIImage? { nil }
     func updatePrefetch(ids: [String], targetSize: CGSize) { prefetched = ids }
 }
+
+/// Reads work, every write fails.
+struct FailingStore: DecisionStoring {
+    struct Failure: Error {}
+    func loadAll() throws -> [String: DecisionState] { [:] }
+    func save(_ decision: Decision) throws { throw Failure() }
+    func remove(_ assetIds: [String]) throws { throw Failure() }
+    func totalFreedBytes() throws -> Int64 { 0 }
+    func commitDeletion(_ assetIds: [String], freedBytes: Int64) throws { throw Failure() }
+}

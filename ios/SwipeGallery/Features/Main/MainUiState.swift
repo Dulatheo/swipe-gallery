@@ -21,6 +21,8 @@ struct MainUiState: Equatable {
     var current: CardModel?
     var next: CardModel?
     var canUndo = false
+    /// Bumped when a swipe could not be saved, so the view rebuilds the card back in place.
+    var cardGeneration = 0
 
     var progress: Double { totalCount == 0 ? 0 : Double(decidedCount) / Double(totalCount) }
 }

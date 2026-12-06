@@ -1,9 +1,11 @@
 package app.swipegallery.feature.main
 
+import app.swipegallery.FailingStore
 import app.swipegallery.FakeCollection
 import app.swipegallery.FakeLibrary
 import app.swipegallery.FakePrefetcher
 import app.swipegallery.InMemoryDecisionStore
+import app.swipegallery.domain.DecisionStore
 import app.swipegallery.domain.model.Decision
 import app.swipegallery.domain.model.DecisionState
 import app.swipegallery.domain.review.DecisionEngine
@@ -33,7 +35,7 @@ class MainViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun makeViewModel(count: Int = 6, store: InMemoryDecisionStore = InMemoryDecisionStore()): Pair<MainViewModel, FakePrefetcher> {
+    private fun makeViewModel(count: Int = 6, store: DecisionStore = InMemoryDecisionStore()): Pair<MainViewModel, FakePrefetcher> {
         val prefetcher = FakePrefetcher()
         val vm = MainViewModel(FakeLibrary(FakeCollection.of(count)), prefetcher, DecisionEngine(store), background = dispatcher)
         return vm to prefetcher
@@ -107,6 +109,17 @@ class MainViewModelTest {
         assertEquals(2L, state.current?.id)
         assertEquals(2, state.decidedCount)
         assertEquals(1, state.pendingCount)
+    }
+
+    @Test
+    fun failedSaveKeepsCardAndRebuildsIt() = runTest(dispatcher) {
+        val (vm, _) = makeViewModel(store = FailingStore())
+        send(vm, MainAction.Appeared)
+        swipe(vm, SwipeDirection.Left)
+        val state = vm.state.value
+        assertEquals(0L, state.current?.id)
+        assertEquals(0, state.decidedCount)
+        assertEquals(1, state.cardGeneration)
     }
 
     @Test

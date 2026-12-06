@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.swipegallery.R
@@ -107,8 +108,9 @@ private fun CardStack(state: MainUiState, command: SwipeDirection?, setCommand: 
         }
     }
     val current = state.current ?: return
-    key(current.id) {
+    key(current.id, state.cardGeneration) {
         val label = cardLabel(current)
+        val value = cardValue(current)
         val deleteLabel = stringResource(R.string.a11y_delete_action)
         val keepLabel = stringResource(R.string.a11y_keep_action)
         SwipeableCard(
@@ -123,6 +125,7 @@ private fun CardStack(state: MainUiState, command: SwipeDirection?, setCommand: 
             modifier =
             Modifier.fillMaxSize().clearAndSetSemantics {
                 contentDescription = label
+                stateDescription = value
                 role = Role.Button
                 onClick {
                     onAction(MainAction.Undo)
@@ -142,6 +145,20 @@ private fun CardStack(state: MainUiState, command: SwipeDirection?, setCommand: 
             }
         ) { MediaCard(current) }
     }
+}
+
+/** What the info panel shows that the label does not: the date for videos, format and size. */
+@Composable
+private fun cardValue(card: CardModel): String {
+    val mb = stringResource(R.string.units_mb)
+    val gb = stringResource(R.string.units_gb)
+    return buildList {
+        if (card.item.kind == MediaKind.Video) card.item.createdAtMillis?.let { add(Formatters.dateTime(it)) }
+        card.details?.let { details ->
+            if (details.format.isNotEmpty()) add(details.format)
+            add(Formatters.size(details.fileSize, mb, gb))
+        }
+    }.joinToString(", ")
 }
 
 @Composable

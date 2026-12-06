@@ -68,6 +68,15 @@ final class MainViewModelTests: XCTestCase {
         XCTAssertEqual(vm.state.decidedCount, 0)
     }
 
+    func testFailedSaveKeepsCardAndRebuildsIt() async {
+        let (vm, _) = makeViewModel(store: FailingStore())
+        await vm.onAction(.appeared)
+        await vm.swipeCurrent(.left)
+        XCTAssertEqual(vm.state.current?.id, "a0")
+        XCTAssertEqual(vm.state.decidedCount, 0)
+        XCTAssertEqual(vm.state.cardGeneration, 1)
+    }
+
     func testFinishedAndEmptyPhases() async {
         let (vm, _) = makeViewModel(count: 1)
         await vm.onAction(.appeared)

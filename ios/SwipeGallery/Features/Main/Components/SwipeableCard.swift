@@ -53,7 +53,7 @@ struct SwipeableCard<Content: View>: View {
                 if abs(offset) > threshold || abs(velocity) > SGMotion.swipeVelocityThreshold / 4 {
                     finish(offset + velocity >= 0 ? .right : .left, width: width)
                 } else {
-                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                    withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.7)) {
                         offset = 0
                         progress = 0
                     }

@@ -17,8 +17,9 @@ final class SQLiteDecisionStoreTests: XCTestCase {
             let store = try SQLiteDecisionStore(url: url)
             try store.save(Decision(assetId: "x/L0/001", state: .keep, decidedAt: .now))
             try store.save(Decision(assetId: "y'quote", state: .pendingDelete, decidedAt: .now))
-            try store.addFreedBytes(10)
-            try store.addFreedBytes(32)
+            try store.save(Decision(assetId: "gone", state: .pendingDelete, decidedAt: .now))
+            try store.commitDeletion(["gone"], freedBytes: 10)
+            try store.commitDeletion([], freedBytes: 32)
         }
         let reopened = try SQLiteDecisionStore(url: url)
         XCTAssertEqual(try reopened.loadAll(), ["x/L0/001": .keep, "y'quote": .pendingDelete])

@@ -21,8 +21,8 @@ class RoomDecisionStore(
 
     override suspend fun totalFreedBytes(): Long = dao.stat(FREED_BYTES) ?: 0L
 
-    override suspend fun addFreedBytes(bytes: Long) {
-        if (bytes > 0) dao.addToStat(FREED_BYTES, bytes)
+    override suspend fun commitDeletion(assetIds: Collection<Long>, freedBytes: Long) {
+        dao.commitDeletion(assetIds, FREED_BYTES, maxOf(0L, freedBytes))
     }
 
     private companion object {

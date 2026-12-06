@@ -23,7 +23,9 @@ data class MainUiState(
     val pendingCount: Int = 0,
     val current: CardModel? = null,
     val next: CardModel? = null,
-    val canUndo: Boolean = false
+    val canUndo: Boolean = false,
+    /** Bumped when a swipe could not be saved, so the view rebuilds the card back in place. */
+    val cardGeneration: Int = 0
 ) {
     enum class Phase { Loading, Reviewing, Finished, Empty, Failed }
 

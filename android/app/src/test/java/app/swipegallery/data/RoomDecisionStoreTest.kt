@@ -35,8 +35,9 @@ class RoomDecisionStoreTest {
             val store = RoomDecisionStore(decisionDao())
             store.save(Decision(1, Keep, 0))
             store.save(Decision(2, PendingDelete, 0))
-            store.addFreedBytes(10)
-            store.addFreedBytes(32)
+            store.save(Decision(3, PendingDelete, 0))
+            store.commitDeletion(listOf(3), 10)
+            store.commitDeletion(emptyList(), 32)
             close()
         }
         val db = open()

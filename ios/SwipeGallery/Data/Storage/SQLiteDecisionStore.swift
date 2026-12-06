@@ -62,18 +62,7 @@ final class SQLiteDecisionStore: DecisionStoring, @unchecked Sendable {
 
     func remove(_ assetIds: [String]) throws {
         guard !assetIds.isEmpty else { return }
-        try locked {
-            try exec("BEGIN;")
-            do {
-                for id in assetIds {
-                    try run("DELETE FROM decision WHERE assetId = ?;") { sqlite3_bind_text($0, 1, id, -1, Self.transient) }
-                }
-                try exec("COMMIT;")
-            } catch {
-                try? exec("ROLLBACK;")
-                throw error
-            }
-        }
+        try locked { try transaction { try deleteRows(assetIds) } }
     }
 
     func totalFreedBytes() throws -> Int64 {
@@ -84,16 +73,36 @@ final class SQLiteDecisionStore: DecisionStoring, @unchecked Sendable {
         }
     }
 
-    func addFreedBytes(_ bytes: Int64) throws {
+    func commitDeletion(_ assetIds: [String], freedBytes: Int64) throws {
         try locked {
-            try run("""
-                INSERT INTO stats(key, value) VALUES ('freedBytes', ?)
-                ON CONFLICT(key) DO UPDATE SET value = value + excluded.value;
-                """) { sqlite3_bind_int64($0, 1, bytes) }
+            try transaction {
+                try deleteRows(assetIds)
+                try run("""
+                    INSERT INTO stats(key, value) VALUES ('freedBytes', ?)
+                    ON CONFLICT(key) DO UPDATE SET value = value + excluded.value;
+                    """) { sqlite3_bind_int64($0, 1, max(0, freedBytes)) }
+            }
         }
     }
 
     // MARK: - SQLite helpers
+
+    private func deleteRows(_ assetIds: [String]) throws {
+        for id in assetIds {
+            try run("DELETE FROM decision WHERE assetId = ?;") { sqlite3_bind_text($0, 1, id, -1, Self.transient) }
+        }
+    }
+
+    private func transaction(_ body: () throws -> Void) throws {
+        try exec("BEGIN;")
+        do {
+            try body()
+            try exec("COMMIT;")
+        } catch {
+            try? exec("ROLLBACK;")
+            throw error
+        }
+    }
 
     private func locked<T>(_ body: () throws -> T) rethrows -> T {
         lock.lock()

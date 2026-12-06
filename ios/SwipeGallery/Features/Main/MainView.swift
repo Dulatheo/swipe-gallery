@@ -64,9 +64,10 @@ struct MainView: View {
                 onTap: { send(.undo) },
                 content: { MediaCardView(card: current, loadImage: viewModel.image(for:targetSize:)) }
             )
-            .id(current.id)
+            .id(CardIdentity(id: current.id, generation: state.cardGeneration))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(cardLabel(current))
+            .accessibilityValue(cardValue(current))
             .accessibilityAddTraits(.isButton)
             .accessibilityAction(named: L10n.A11y.deleteAction) { command = .left }
             .accessibilityAction(named: L10n.A11y.keepAction) { command = .right }
@@ -86,6 +87,17 @@ struct MainView: View {
         send(.cardSizeChanged(CGSize(width: size.width * displayScale, height: size.height * displayScale)))
     }
 
+    /// What the info panel shows that the label does not: the date for videos, format and size.
+    private func cardValue(_ card: CardModel) -> String {
+        var parts: [String] = []
+        if card.item.kind == .video, let date = card.item.createdAt { parts.append(Formatters.dateTime(date)) }
+        if let details = card.details {
+            if !details.format.isEmpty { parts.append(details.format) }
+            parts.append(Formatters.size(details.fileSize))
+        }
+        return parts.joined(separator: ", ")
+    }
+
     private func cardLabel(_ card: CardModel) -> String {
         switch card.item.kind {
         case .video:
@@ -94,6 +106,11 @@ struct MainView: View {
             return L10n.A11y.photoUndo(date: card.item.createdAt.map { Formatters.dateTime($0) } ?? "")
         }
     }
+}
+
+private struct CardIdentity: Hashable {
+    let id: String
+    let generation: Int
 }
 
 /// Temporary end-of-queue and empty states; the final screens come in stage 4.

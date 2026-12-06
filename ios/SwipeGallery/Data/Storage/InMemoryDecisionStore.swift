@@ -24,5 +24,10 @@ final class InMemoryDecisionStore: DecisionStoring, @unchecked Sendable {
 
     func totalFreedBytes() throws -> Int64 { lock.withLock { freed } }
 
-    func addFreedBytes(_ bytes: Int64) throws { lock.withLock { freed += bytes } }
+    func commitDeletion(_ assetIds: [String], freedBytes: Int64) throws {
+        lock.withLock {
+            assetIds.forEach { decisions[$0] = nil }
+            freed += max(0, freedBytes)
+        }
+    }
 }

@@ -16,7 +16,8 @@ interface DecisionStore {
 
     suspend fun totalFreedBytes(): Long
 
-    suspend fun addFreedBytes(bytes: Long)
+    /** Removes deleted items and adds the freed bytes in one transaction. */
+    suspend fun commitDeletion(assetIds: Collection<Long>, freedBytes: Long)
 }
 
 /** Ordered (newest first), random-access view of an album. Cheap to index; items are built on demand. */
