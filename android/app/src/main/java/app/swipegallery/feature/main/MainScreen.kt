@@ -67,7 +67,7 @@ fun MainRoute(viewModel: MainViewModel, reviewFactory: ViewModelProvider.Factory
         // Hidden from screen readers while an overlay covers it.
         Box(if (overlay) Modifier.clearAndSetSemantics {} else Modifier) { MainScreen(state, viewModel::onAction) }
         AnimatedVisibility(state.reviewVisible, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
-            ReviewRoute(reviewFactory) { viewModel.onAction(MainAction.ReviewFinished(it)) }
+            ReviewRoute(state.reviewSession, reviewFactory) { viewModel.onAction(MainAction.ReviewFinished(it)) }
         }
         state.done?.let { summary -> DoneScreen(summary) { viewModel.onAction(MainAction.DoneClosed) } }
     }

@@ -41,27 +41,65 @@ class MediaStoreDeleter(
         DeletionResult.Failed
     }
 
+    /** One system dialog per [TRASH_BATCH] items (the platform's request limit); finished batches count even if a later one is declined. */
     @RequiresApi(Build.VERSION_CODES.R)
     private suspend fun moveToTrash(items: List<MediaItem>): DeletionResult {
         val existing = existingIds(items.map(MediaItem::id))
-        val targets = items.filter { it.id in existing }
-        if (targets.isEmpty()) return DeletionResult.Deleted(items.map(MediaItem::id), movedToTrash = true)
-        val request = MediaStore.createTrashRequest(resolver, targets.map { Uri.parse(it.uri) }, true)
-        if (!consent.ask(request.intentSender)) return DeletionResult.Cancelled
-        // Confirmed: whatever is no longer visible (trashed or gone) counts as deleted.
-        val left = existingIds(targets.map(MediaItem::id))
-        return DeletionResult.Deleted(items.map(MediaItem::id).filterNot { it in left }, movedToTrash = true)
+        // Requested but already gone: counts as deleted.
+        val done = items.map(MediaItem::id).filterNot { it in existing }.toMutableList()
+        val batches = items.filter { it.id in existing }.chunked(TRASH_BATCH)
+        var confirmedAny = batches.isEmpty()
+        var failed = false
+        for (batch in batches) {
+            val confirmed =
+                try {
+                    val request = MediaStore.createTrashRequest(resolver, batch.map { Uri.parse(it.uri) }, true)
+                    consent.ask(request.intentSender)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (
+                    @Suppress("TooGenericExceptionCaught") e: Exception
+                ) {
+                    failed = true
+                    false
+                }
+            if (!confirmed) break
+            confirmedAny = true
+            // Confirmed: whatever is no longer visible (trashed or gone) counts as deleted.
+            val left = existingIds(batch.map(MediaItem::id))
+            done += batch.map(MediaItem::id).filterNot { it in left }
+        }
+        return when {
+            confirmedAny -> DeletionResult.Deleted(done, movedToTrash = true)
+            failed -> DeletionResult.Failed
+            else -> DeletionResult.Cancelled
+        }
     }
 
+    /** Stops at the first declined dialog or error; whatever was deleted before that still counts. */
     private suspend fun deleteOneByOne(items: List<MediaItem>): DeletionResult {
         val done = mutableListOf<Long>()
+        var failed = false
         for (item in items) {
-            if (!deleteItem(Uri.parse(item.uri))) {
-                return if (done.isEmpty()) DeletionResult.Cancelled else DeletionResult.Deleted(done, movedToTrash = false)
-            }
+            val deleted =
+                try {
+                    deleteItem(Uri.parse(item.uri))
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (
+                    @Suppress("TooGenericExceptionCaught") e: Exception
+                ) {
+                    failed = true
+                    false
+                }
+            if (!deleted) break
             done += item.id
         }
-        return DeletionResult.Deleted(done, movedToTrash = false)
+        return when {
+            done.isNotEmpty() -> DeletionResult.Deleted(done, movedToTrash = false)
+            failed -> DeletionResult.Failed
+            else -> DeletionResult.Cancelled
+        }
     }
 
     /** False when the user declined the system dialog. A missing item counts as deleted. */
@@ -91,5 +129,8 @@ class MediaStoreDeleter(
 
     private companion object {
         const val QUERY_CHUNK = 500
+
+        /** `createTrashRequest` refuses more than 2 000 uris on Android 16+. */
+        const val TRASH_BATCH = 2_000
     }
 }

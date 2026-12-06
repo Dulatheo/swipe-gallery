@@ -48,8 +48,13 @@ class ReviewViewModel(
                 keep(_state.value.items.map(MediaItem::id))
             }
             ReviewAction.CancelKeepAll -> _state.update { it.copy(showKeepAlert = false) }
-            ReviewAction.DismissError -> _state.update { it.copy(showError = false) }
-            ReviewAction.Close -> finish(ReviewOutcome.Closed)
+            ReviewAction.DismissError -> {
+                _state.update { it.copy(showError = false) }
+                // Nothing could be read: there is nothing to show.
+                if (_state.value.items.isEmpty()) finish(ReviewOutcome.Closed)
+            }
+            // While the system deletion dialog is up the sheet stays: its result must be recorded and shown.
+            ReviewAction.Close -> if (_state.value.phase != ReviewUiState.Phase.Working) finish(ReviewOutcome.Closed)
         }
     }
 
@@ -59,7 +64,12 @@ class ReviewViewModel(
         if (_state.value.phase != ReviewUiState.Phase.Loading) return
         safely { engine.load() }
         val ids = engine.pendingIds
-        val items = safely { library.items(ids) } ?: emptyList()
+        val items = safely { library.items(ids) }
+        if (items == null) {
+            // A failed read must not look like "everything is gone": keep the marks.
+            _state.update { it.copy(phase = ReviewUiState.Phase.Ready, showError = true) }
+            return
+        }
         // Marked items deleted outside the app: forget them so the counter stays honest.
         val existing = items.mapTo(HashSet(), MediaItem::id)
         val missing = ids.filterNot { it in existing }

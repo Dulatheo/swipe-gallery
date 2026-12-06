@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.selected
@@ -87,8 +88,9 @@ import kotlinx.coroutines.launch
 
 /** Owns a fresh review view model for as long as the sheet is shown and reports how it ended. */
 @Composable
-fun ReviewRoute(factory: ViewModelProvider.Factory, onFinish: (ReviewOutcome) -> Unit) {
-    val viewModel: ReviewViewModel = viewModel(viewModelStoreOwner = rememberScopedViewModelStoreOwner(), factory = factory)
+fun ReviewRoute(session: Int, factory: ViewModelProvider.Factory, onFinish: (ReviewOutcome) -> Unit) {
+    val owner = rememberScopedViewModelStoreOwner("review-$session")
+    val viewModel: ReviewViewModel = viewModel(viewModelStoreOwner = owner, factory = factory)
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) { viewModel.onAction(ReviewAction.Appeared) }
     LaunchedEffect(state.outcome) { state.outcome?.let(onFinish) }
@@ -104,10 +106,16 @@ fun ReviewSheet(state: ReviewUiState, onAction: (ReviewAction) -> Unit) {
 
     Box(Modifier.fillMaxSize()) {
         ReviewBackdrop()
-        DismissablePanel(onDismiss = { onAction(ReviewAction.Close) }, reduceMotion = reduceMotion) { dragHandle ->
+        DismissablePanel(
+            onDismiss = { onAction(ReviewAction.Close) },
+            dismissable = state.phase != ReviewUiState.Phase.Working,
+            reduceMotion = reduceMotion
+        ) { dragHandle ->
             Column(
                 Modifier
                     .fillMaxSize()
+                    // The keep-all alert is modal for TalkBack too: the panel below drops out of the tree.
+                    .then(if (state.showKeepAlert) Modifier.clearAndSetSemantics {} else Modifier)
                     .padding(top = SgSpacing.Medium, start = SgSpacing.ScreenSide, end = SgSpacing.ScreenSide)
                     .windowInsetsPadding(WindowInsets.navigationBars)
                     .padding(bottom = SgSpacing.ScreenBottom)
@@ -151,7 +159,12 @@ fun ReviewSheet(state: ReviewUiState, onAction: (ReviewAction) -> Unit) {
 
 /** The sheet panel; pulling its header down closes it. */
 @Composable
-private fun DismissablePanel(onDismiss: () -> Unit, reduceMotion: Boolean, content: @Composable (dragHandle: Modifier) -> Unit) {
+private fun DismissablePanel(
+    onDismiss: () -> Unit,
+    dismissable: Boolean,
+    reduceMotion: Boolean,
+    content: @Composable (dragHandle: Modifier) -> Unit
+) {
     val density = LocalDensity.current
     val offset = remember { Animatable(0f) }
     val scope = rememberCoroutineScope()
@@ -162,7 +175,8 @@ private fun DismissablePanel(onDismiss: () -> Unit, reduceMotion: Boolean, conte
             orientation = Orientation.Vertical,
             state = rememberDraggableState { delta -> scope.launch { offset.snapTo((offset.value + delta).coerceAtLeast(0f)) } },
             onDragStopped = { velocity ->
-                if (offset.value > threshold || velocity > flingVelocity) {
+                // While the system deletion dialog is up the sheet stays: its result must be shown.
+                if (dismissable && (offset.value > threshold || velocity > flingVelocity)) {
                     onDismiss()
                 } else if (reduceMotion) {
                     offset.snapTo(0f)
@@ -235,7 +249,12 @@ private fun ReviewHeader(state: ReviewUiState, onAction: (ReviewAction) -> Unit)
                 if (showCount) Text(summary(state), style = SgTextStyle.Caption.toTextStyle(), color = colors.textSecondary)
             }
             SelectChip(state.selecting, enabled = state.phase == ReviewUiState.Phase.Ready) { onAction(ReviewAction.ToggleSelecting) }
-            SgIconButton(SgIcon.Close, stringResource(R.string.a11y_close), { onAction(ReviewAction.Close) })
+            SgIconButton(
+                SgIcon.Close,
+                stringResource(R.string.a11y_close),
+                { onAction(ReviewAction.Close) },
+                Modifier.alpha(if (state.phase == ReviewUiState.Phase.Working) SgMotion.DisabledOpacity else 1f)
+            )
         }
     }
 }

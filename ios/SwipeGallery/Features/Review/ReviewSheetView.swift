@@ -87,7 +87,8 @@ struct ReviewSheetView: View {
             .onEnded { value in
                 let distance = value.translation.height
                 let flung = value.predictedEndTranslation.height > SGMotion.swipeVelocityThreshold / 4
-                if distance > SGSize.sheetTopInset * 3 || flung {
+                // While the system deletion dialog is up the sheet stays: its result must be shown.
+                if distance > SGSize.sheetTopInset * 3 || flung, state.phase != .working {
                     send(.close)
                 } else {
                     withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.8)) { dragOffset = 0 }
@@ -148,6 +149,7 @@ private struct ReviewHeader: View {
             .disabled(state.phase != .ready)
             .accessibilityAddTraits(state.selecting ? .isSelected : [])
             SGIconButton(icon: .close, accessibilityLabel: L10n.A11y.close, action: onClose)
+                .disabled(state.phase == .working)
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }

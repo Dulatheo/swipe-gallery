@@ -29,6 +29,8 @@ data class MainUiState(
     /** Bumped when a swipe could not be saved, so the view rebuilds the card back in place. */
     val cardGeneration: Int = 0,
     val reviewVisible: Boolean = false,
+    /** Bumped each time the review sheet opens, so every opening gets a fresh view model. */
+    val reviewSession: Int = 0,
     /** Set after a deletion: the "Done!" screen is shown until it is closed. */
     val done: DeletionSummary? = null
 ) {

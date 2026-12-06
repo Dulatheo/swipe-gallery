@@ -86,14 +86,25 @@ final class MainViewModel: ObservableObject {
     /// Re-reads the album (after a deletion or any change in the library) and rebuilds the queue.
     private func reload() async {
         guard self.collection != nil else { return }
+        reloadGeneration += 1
+        let generation = reloadGeneration
         let collection = await library.collection(for: state.album)
-        let decided = await Self.decidedCount(in: collection, decisions: engine.decisions)
+        // Swipes may land while counting; count again until the snapshot is current.
+        var decided: Int
+        var revision: Int
+        repeat {
+            revision = engine.revision
+            decided = await Self.decidedCount(in: collection, decisions: engine.decisions)
+            guard generation == reloadGeneration else { return } // a newer reload took over
+        } while revision != engine.revision
         self.collection = collection
         queue = ReviewQueue(count: collection.count, idAt: collection.id(at:))
         state.totalCount = collection.count
         state.decidedCount = decided
         refresh()
     }
+
+    private var reloadGeneration = 0
 
     private func observeLibrary() {
         changesTask = Task { [weak self, library] in

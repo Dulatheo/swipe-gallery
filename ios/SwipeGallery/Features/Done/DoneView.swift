@@ -20,7 +20,8 @@ struct DoneView: View {
                 }
                 ScrollView {
                     VStack(spacing: SGSpacing.doneGap) {
-                        DoneBadge(animate: !reduceMotion)
+                        // Rebuilt when Reduce Motion changes, so a running rotation stops.
+                        DoneBadge(animate: !reduceMotion).id(reduceMotion)
                         titles.rise(appeared || reduceMotion, step: 1)
                         freedCard.rise(appeared || reduceMotion, step: 2)
                         stats.rise(appeared || reduceMotion, step: 3)

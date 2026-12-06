@@ -31,21 +31,21 @@ final class DecisionEngineTests: XCTestCase {
         XCTAssertNil(try engine.undo())
     }
 
-    func testReturnToReviewClearsPending() throws {
+    func testReturnToReviewClearsPending() async throws {
         let engine = DecisionEngine(store: InMemoryDecisionStore())
         try engine.decide("a", .pendingDelete, at: 0)
         try engine.decide("b", .pendingDelete, at: 1)
-        try engine.returnToReview(["a", "b"])
+        try await engine.returnToReview(["a", "b"])
         XCTAssertEqual(engine.pendingCount, 0)
         XCTAssertFalse(engine.canUndo)
     }
 
-    func testConfirmDeletedAddsFreedSpace() throws {
+    func testConfirmDeletedAddsFreedSpace() async throws {
         let store = InMemoryDecisionStore()
         let engine = DecisionEngine(store: store)
         try engine.decide("a", .pendingDelete, at: 0)
-        try engine.confirmDeleted(["a"], freedBytes: 5_000_000)
-        try engine.confirmDeleted([], freedBytes: 1_000_000)
+        try await engine.confirmDeleted(["a"], freedBytes: 5_000_000)
+        try await engine.confirmDeleted([], freedBytes: 1_000_000)
         XCTAssertEqual(engine.totalFreedBytes, 6_000_000)
         XCTAssertEqual(try store.totalFreedBytes(), 6_000_000)
         XCTAssertFalse(engine.isDecided("a"))

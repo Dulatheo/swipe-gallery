@@ -4,11 +4,15 @@ import app.swipegallery.FakeCollection
 import app.swipegallery.FakeDeleter
 import app.swipegallery.FakeLibrary
 import app.swipegallery.InMemoryDecisionStore
+import app.swipegallery.domain.MediaDeleter
+import app.swipegallery.domain.MediaLibrary
 import app.swipegallery.domain.model.Decision
 import app.swipegallery.domain.model.DecisionState
 import app.swipegallery.domain.model.DeletionResult
 import app.swipegallery.domain.model.DeletionSummary
+import app.swipegallery.domain.model.MediaItem
 import app.swipegallery.domain.review.DecisionEngine
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -192,4 +196,42 @@ class ReviewViewModelTest {
         assertEquals(ReviewOutcome.Closed, vm.state.value.outcome)
         assertTrue(deleter.requests.isEmpty())
     }
+
+    @Test
+    fun failedReadKeepsMarks() = runTest(dispatcher) {
+        val store = InMemoryDecisionStore(listOf(Decision(1, DecisionState.PendingDelete, 0)))
+        val engine = DecisionEngine(store)
+        val vm = ReviewViewModel(FailingLibrary(), FakeDeleter(), engine)
+        send(vm, ReviewAction.Appeared)
+        assertTrue(vm.state.value.showError)
+        assertEquals(1, engine.pendingCount)
+        send(vm, ReviewAction.DismissError)
+        assertEquals(ReviewOutcome.Closed, vm.state.value.outcome)
+    }
+
+    @Test
+    fun closeIsIgnoredWhileDeleting() = runTest(dispatcher) {
+        val deleter = BlockingDeleter()
+        val store = InMemoryDecisionStore(listOf(Decision(1, DecisionState.PendingDelete, 0)))
+        val engine = DecisionEngine(store)
+        val vm = ReviewViewModel(FakeLibrary(FakeCollection.of(6)), deleter, engine)
+        send(vm, ReviewAction.Appeared)
+        vm.onAction(ReviewAction.DeleteTapped)
+        advanceUntilIdle()
+        assertEquals(ReviewUiState.Phase.Working, vm.state.value.phase)
+        vm.onAction(ReviewAction.Close)
+        deleter.answer.complete(DeletionResult.Deleted(listOf(1), movedToTrash = true))
+        advanceUntilIdle()
+        assertTrue(vm.state.value.outcome is ReviewOutcome.Deleted)
+    }
+}
+
+private class FailingLibrary : MediaLibrary by FakeLibrary(FakeCollection.of(0)) {
+    override suspend fun items(ids: Collection<Long>): List<MediaItem> = throw IllegalStateException("provider died")
+}
+
+private class BlockingDeleter : MediaDeleter {
+    val answer = CompletableDeferred<DeletionResult>()
+
+    override suspend fun delete(items: List<MediaItem>): DeletionResult = answer.await()
 }

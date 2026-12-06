@@ -61,15 +61,18 @@ final class DecisionEngine {
         return last
     }
 
-    /// Pending items go back to sorting (no decision).
-    func returnToReview(_ assetIds: [String]) throws {
-        try store.remove(assetIds)
+    /// Pending items go back to sorting (no decision). Bulk write runs off the main actor.
+    func returnToReview(_ assetIds: [String]) async throws {
+        guard !assetIds.isEmpty else { return }
+        let store = store
+        try await Task.detached(priority: .userInitiated) { try store.remove(assetIds) }.value
         forget(assetIds)
     }
 
-    /// Called after the system confirmed the deletion.
-    func confirmDeleted(_ assetIds: [String], freedBytes: Int64) throws {
-        try store.commitDeletion(assetIds, freedBytes: freedBytes)
+    /// Called after the system confirmed the deletion. Bulk write runs off the main actor.
+    func confirmDeleted(_ assetIds: [String], freedBytes: Int64) async throws {
+        let store = store
+        try await Task.detached(priority: .userInitiated) { try store.commitDeletion(assetIds, freedBytes: freedBytes) }.value
         forget(assetIds)
         totalFreedBytes += freedBytes
     }
@@ -80,7 +83,11 @@ final class DecisionEngine {
         undoStack.removeAll { ids.contains($0.assetId) }
     }
 
+    /// Bumped on every change, so slow readers can tell their snapshot went stale.
+    private(set) var revision = 0
+
     private func set(_ assetId: String, _ state: DecisionState?) {
+        revision += 1
         let old = decisions[assetId]
         decisions[assetId] = state
         if old == .pendingDelete { pendingCount -= 1 }

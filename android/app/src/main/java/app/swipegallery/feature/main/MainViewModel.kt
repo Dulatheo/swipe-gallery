@@ -53,7 +53,17 @@ class MainViewModel(
                 cardSize = action.widthPx to action.heightPx
                 updatePrefetch()
             }
-            MainAction.ConfirmTapped -> _state.update { if (it.pendingCount > 0) it.copy(reviewVisible = true) else it }
+            MainAction.ConfirmTapped ->
+                _state.update {
+                    if (it.pendingCount > 0 && !it.reviewVisible) {
+                        it.copy(
+                            reviewVisible = true,
+                            reviewSession = it.reviewSession + 1
+                        )
+                    } else {
+                        it
+                    }
+                }
             is MainAction.ReviewFinished -> {
                 val done = (action.outcome as? ReviewOutcome.Deleted)?.summary
                 _state.update { it.copy(reviewVisible = false, done = done ?: it.done) }
