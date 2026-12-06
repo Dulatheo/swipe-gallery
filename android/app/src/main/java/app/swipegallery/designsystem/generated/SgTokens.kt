@@ -141,6 +141,9 @@ object SgSize {
     val StickerLineShort = 48.dp
     val StickerOffsetBack = 18.dp
     val StickerOffsetFront = 14.dp
+    val BadgeOffsetX = 10.dp
+    val BadgeOffsetY = 8.dp
+    val DurationIcon = 12.dp
 }
 
 object SgSpacing {
@@ -156,6 +159,11 @@ object SgSpacing {
     val DoneGap = 18.dp
     val Small = 6.dp
     val Medium = 10.dp
+    val Tiny = 2.dp
+    val Xsmall = 4.dp
+    val SmallPlus = 8.dp
+    val Inner = 14.dp
+    val StampInset = 22.dp
 }
 
 /** Hard shadows: offset to the bottom-right in ink color, never blurred. */
@@ -180,6 +188,8 @@ object SgTextStyle {
     val Small = SgTypeStyle(SgFontFamilyRole.Body, 12.sp, 600)
     val Body = SgTypeStyle(SgFontFamilyRole.Body, 16.sp, 500)
     val AlertBody = SgTypeStyle(SgFontFamilyRole.Body, 15.sp, 500)
+    val Pill = SgTypeStyle(SgFontFamilyRole.Body, 14.sp, 700)
+    val Badge = SgTypeStyle(SgFontFamilyRole.Body, 13.sp, 700)
 }
 
 object SgMotion {

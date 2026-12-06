@@ -1,0 +1,55 @@
+package app.swipegallery.feature.main
+
+import app.swipegallery.domain.model.AlbumRef
+import app.swipegallery.domain.model.DecisionState
+import app.swipegallery.domain.model.MediaDetails
+import app.swipegallery.domain.model.MediaItem
+
+/** One card on the main screen. */
+data class CardModel(
+    val item: MediaItem,
+    val index: Int,
+    val details: MediaDetails? = null
+) {
+    val id: Long get() = item.id
+}
+
+data class MainUiState(
+    val phase: Phase = Phase.Loading,
+    val album: AlbumRef = AlbumRef.All,
+    val freedBytes: Long = 0,
+    val decidedCount: Int = 0,
+    val totalCount: Int = 0,
+    val pendingCount: Int = 0,
+    val current: CardModel? = null,
+    val next: CardModel? = null,
+    val canUndo: Boolean = false
+) {
+    enum class Phase { Loading, Reviewing, Finished, Empty, Failed }
+
+    val progress: Float get() = if (totalCount == 0) 0f else decidedCount.toFloat() / totalCount
+}
+
+enum class SwipeDirection(
+    val decision: DecisionState
+) {
+    Left(DecisionState.PendingDelete),
+    Right(DecisionState.Keep)
+}
+
+sealed interface MainAction {
+    data object Appeared : MainAction
+
+    /** `id` is the card that was swiped; a stale id (the queue moved on) is ignored. */
+    data class Swiped(
+        val id: Long,
+        val direction: SwipeDirection
+    ) : MainAction
+
+    data object Undo : MainAction
+
+    data class CardSizeChanged(
+        val widthPx: Int,
+        val heightPx: Int
+    ) : MainAction
+}

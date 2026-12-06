@@ -1,8 +1,14 @@
 package app.swipegallery.app
 
 import android.app.Application
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
+import coil3.video.VideoFrameDecoder
 
-class SwipeGalleryApplication : Application() {
+class SwipeGalleryApplication :
+    Application(),
+    SingletonImageLoader.Factory {
     lateinit var container: AppContainer
         private set
 
@@ -10,4 +16,10 @@ class SwipeGalleryApplication : Application() {
         super.onCreate()
         container = AppContainer(this)
     }
+
+    /** Video previews come from a decoded frame. */
+    override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader
+        .Builder(context)
+        .components { add(VideoFrameDecoder.Factory()) }
+        .build()
 }
