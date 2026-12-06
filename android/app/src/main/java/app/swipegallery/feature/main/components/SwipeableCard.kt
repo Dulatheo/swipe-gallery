@@ -36,11 +36,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.swipegallery.R
 import app.swipegallery.designsystem.SgFontScaleCap
+import app.swipegallery.designsystem.SgHaptics
 import app.swipegallery.designsystem.SgTheme
 import app.swipegallery.designsystem.generated.SgAccent
 import app.swipegallery.designsystem.generated.SgBorder
@@ -83,6 +85,7 @@ fun SwipeableCard(
     val offset = remember { Animatable(0f) }
     var flying by remember { mutableStateOf(false) }
     var width by remember { mutableFloatStateOf(1f) }
+    val view = LocalView.current
     val velocityThreshold = with(LocalDensity.current) { SgMotion.SwipeVelocityThreshold.dp.toPx() }
     val currentOnSwiped by rememberUpdatedState(onSwiped)
     val currentOnProgress by rememberUpdatedState(onProgress)
@@ -93,6 +96,7 @@ fun SwipeableCard(
     fun finish(direction: SwipeDirection) {
         if (flying) return
         flying = true
+        SgHaptics.committed(view, delete = direction == SwipeDirection.Left)
         scope.launch {
             if (!reduceMotion) {
                 currentOnProgress(1f)
@@ -128,10 +132,13 @@ fun SwipeableCard(
                 val tracker = VelocityTracker()
                 // Tracked synchronously: `offset.snapTo` runs in a coroutine and can lag behind a fast fling.
                 var dragX = 0f
+                // Past the threshold: releasing now commits. Drives the threshold haptic.
+                var armed = false
                 detectHorizontalDragGestures(
                     onDragStart = {
                         tracker.resetTracking()
                         dragX = offset.value
+                        armed = false
                     },
                     onDragEnd = {
                         if (flying) return@detectHorizontalDragGestures
@@ -150,6 +157,11 @@ fun SwipeableCard(
                     change.consume()
                     tracker.addPosition(change.uptimeMillis, change.position)
                     dragX += amount
+                    val pastThreshold = abs(dragX) > width * SgMotion.SwipeThresholdFraction
+                    if (pastThreshold != armed) {
+                        armed = pastThreshold
+                        SgHaptics.thresholdCrossed(view, pastThreshold)
+                    }
                     val target = dragX
                     scope.launch { offset.snapTo(target) }
                     currentOnProgress(progressOf(target))

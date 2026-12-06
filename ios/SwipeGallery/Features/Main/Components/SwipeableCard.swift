@@ -13,6 +13,8 @@ struct SwipeableCard<Content: View>: View {
 
     @State private var offset: CGFloat = 0
     @State private var flying = false
+    /// Past the threshold: releasing now commits. Drives the threshold haptic.
+    @State private var armed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -43,8 +45,14 @@ struct SwipeableCard<Content: View>: View {
         DragGesture(minimumDistance: SGSpacing.medium)
             .onChanged { value in
                 guard !flying else { return }
+                if offset == 0 { SGHaptics.prepare() }
                 offset = value.translation.width
                 progress = min(1, abs(offset) / max(1, width * SGMotion.swipeThresholdFraction))
+                let pastThreshold = abs(offset) > width * SGMotion.swipeThresholdFraction
+                if pastThreshold != armed {
+                    armed = pastThreshold
+                    SGHaptics.thresholdCrossed()
+                }
             }
             .onEnded { value in
                 guard !flying else { return }
@@ -53,6 +61,7 @@ struct SwipeableCard<Content: View>: View {
                 if abs(offset) > threshold || abs(velocity) > SGMotion.swipeVelocityThreshold / 4 {
                     finish(offset + velocity >= 0 ? .right : .left, width: width)
                 } else {
+                    armed = false
                     withAnimation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.7)) {
                         offset = 0
                         progress = 0
@@ -63,6 +72,7 @@ struct SwipeableCard<Content: View>: View {
 
     private func finish(_ direction: SwipeDirection, width: CGFloat) {
         flying = true
+        SGHaptics.committed(delete: direction == .left)
         guard !reduceMotion else {
             onSwiped(direction)
             return
