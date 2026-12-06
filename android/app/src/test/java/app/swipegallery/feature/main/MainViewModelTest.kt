@@ -262,6 +262,34 @@ class MainViewModelTest {
     }
 
     @Test
+    fun failedAlbumSwitchShowsFailureAndPickingItAgainRetries() = runTest(dispatcher) {
+        val library = FakeLibrary(FakeCollection.of(6))
+        library.buckets["Trips"] = FakeCollection(longArrayOf(4, 5))
+        val (vm, _) = makeViewModel(library = library)
+        send(vm, MainAction.Appeared)
+        val trips = AlbumRef.Bucket("Trips", "Trips")
+
+        library.failNextRead = true
+        send(vm, MainAction.AlbumSelected(trips))
+        assertEquals(MainUiState.Phase.Failed, vm.state.value.phase)
+
+        send(vm, MainAction.AlbumSelected(trips))
+        assertEquals(MainUiState.Phase.Reviewing, vm.state.value.phase)
+        assertEquals(4L, vm.state.value.current?.id)
+    }
+
+    @Test
+    fun failedRefreshKeepsTheAlbum() = runTest(dispatcher) {
+        val library = FakeLibrary(FakeCollection.of(6))
+        val (vm, _) = makeViewModel(library = library)
+        send(vm, MainAction.Appeared)
+        library.failNextRead = true
+        send(vm, MainAction.ReviewFinished(ReviewOutcome.Closed))
+        assertEquals(MainUiState.Phase.Reviewing, vm.state.value.phase)
+        assertEquals(0L, vm.state.value.current?.id)
+    }
+
+    @Test
     fun soundStaysOnForTheSession() = runTest(dispatcher) {
         val (vm, _) = makeViewModel()
         send(vm, MainAction.Appeared)

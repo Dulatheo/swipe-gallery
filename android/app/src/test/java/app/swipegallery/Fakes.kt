@@ -47,7 +47,18 @@ class FakeLibrary(
 ) : MediaLibrary {
     val buckets = mutableMapOf<String, MediaCollection>()
 
-    override suspend fun collection(album: AlbumRef): MediaCollection = when (album) {
+    /** The next collection read throws once, like a MediaStore query that fails. */
+    var failNextRead = false
+
+    override suspend fun collection(album: AlbumRef): MediaCollection = when {
+        failNextRead -> {
+            failNextRead = false
+            throw IllegalStateException("query failed")
+        }
+        else -> collectionOf(album)
+    }
+
+    private fun collectionOf(album: AlbumRef): MediaCollection = when (album) {
         AlbumRef.All -> collection
         is AlbumRef.Bucket -> buckets[album.id] ?: FakeCollection(LongArray(0))
     }

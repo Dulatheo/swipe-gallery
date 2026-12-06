@@ -10,6 +10,7 @@ import app.swipegallery.domain.model.AlbumRef
 import app.swipegallery.domain.model.DecisionState
 import app.swipegallery.domain.review.DecisionEngine
 import app.swipegallery.domain.review.ReviewQueue
+import app.swipegallery.feature.common.catchingFailures
 import app.swipegallery.feature.review.ReviewOutcome
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -89,14 +90,13 @@ class MainViewModel(
 
     private suspend fun load() {
         if (loaded) return
-        runCatching { engine.load() }.getOrElse {
+        catchingFailures { engine.load() }.getOrElse {
             _state.update { it.copy(phase = MainUiState.Phase.Failed) }
             return
         }
         loaded = true
         _state.update { it.copy(hintPending = !preferences.hintShown) }
         reload()
-        if (collection == null) _state.update { it.copy(phase = MainUiState.Phase.Failed) }
         observeLibrary()
     }
 
@@ -106,7 +106,12 @@ class MainViewModel(
      */
     private suspend fun reload() {
         if (!loaded) return
-        val loadedCollection = runCatching { library.collection(_state.value.album) }.getOrNull() ?: return
+        val loadedCollection =
+            catchingFailures { library.collection(_state.value.album) }.getOrElse {
+                // A failed refresh keeps the album on screen; a failed first read or album switch says so.
+                if (collection == null) _state.update { it.copy(phase = MainUiState.Phase.Failed) }
+                return
+            }
         val decided = decidedCount(loadedCollection, engine.decisions)
         collection = loadedCollection
         queue = ReviewQueue(loadedCollection.count, loadedCollection::idAt)
@@ -133,7 +138,7 @@ class MainViewModel(
 
     private suspend fun decide(action: MainAction.Swiped) {
         val current = _state.value.current?.takeIf { it.id == action.id } ?: return
-        runCatching { engine.decide(current.id, action.direction.decision, current.index) }.getOrElse {
+        catchingFailures { engine.decide(current.id, action.direction.decision, current.index) }.getOrElse {
             _state.update { it.copy(cardGeneration = it.cardGeneration + 1) }
             return
         }
@@ -143,7 +148,7 @@ class MainViewModel(
 
     private suspend fun undo() {
         if (collection == null) return
-        val entry = runCatching { engine.undo() }.getOrNull() ?: return
+        val entry = catchingFailures { engine.undo() }.getOrNull() ?: return
         val index = indexOf(entry.assetId, near = entry.index)
         if (index != null) {
             queue?.rewind(index)
@@ -170,13 +175,14 @@ class MainViewModel(
 
     private suspend fun openMenu() {
         _state.update { it.copy(menuOpen = true) }
-        val albums = runCatching { library.albums() }.getOrNull() ?: return
+        val albums = catchingFailures { library.albums() }.getOrNull() ?: return
         _state.update { it.copy(albums = albums) }
     }
 
     private suspend fun select(album: AlbumRef) {
         _state.update { it.copy(menuOpen = false) }
-        if (album == _state.value.album) return
+        // The same album again only retries a read that failed.
+        if (album == _state.value.album && collection != null) return
         // Nothing from the old album may be swiped while the new one loads.
         collection = null
         queue = null
@@ -230,7 +236,7 @@ class MainViewModel(
         val id = _state.value.current?.id ?: return
         detailsJob =
             viewModelScope.launch {
-                val details = runCatching { library.details(id) }.getOrNull()
+                val details = catchingFailures { library.details(id) }.getOrNull()
                 _state.update { state ->
                     if (state.current?.id == id) state.copy(current = state.current.copy(details = details)) else state
                 }

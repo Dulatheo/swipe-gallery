@@ -7,7 +7,7 @@ final class MainViewModelTests: XCTestCase {
         count: Int = 6,
         store: DecisionStoring = InMemoryDecisionStore(),
         library: FakeLibrary? = nil,
-        favorites: FakeFavorites? = FakeFavorites(),
+        favorites: FavoritesEditing? = FakeFavorites(),
         preferences: InMemoryPreferences = InMemoryPreferences()
     ) -> (MainViewModel, FakeImages) {
         let images = FakeImages()
@@ -254,6 +254,35 @@ final class MainViewModelTests: XCTestCase {
         favorites.succeeds = false
         await vm.onAction(.favoriteToggled)
         XCTAssertEqual(vm.state.current?.item.isFavorite, true, "refused change is put back")
+    }
+
+    func testOverlappingRefusedFavoriteEditsEndOnTheStoredValue() async {
+        let favorites = GatedFavorites()
+        let (vm, _) = makeViewModel(favorites: favorites)
+        await vm.onAction(.appeared)
+        let first = Task { await vm.onAction(.favoriteToggled) }   // asks for true
+        let second = Task { await vm.onAction(.favoriteToggled) }  // asks for false
+        while favorites.waiting < 2 { await Task.yield() }
+        XCTAssertEqual(vm.state.current?.item.isFavorite, false)
+        favorites.answer(false)
+        await first.value
+        favorites.answer(false)
+        await second.value
+        XCTAssertEqual(vm.state.current?.item.isFavorite, false, "neither change was stored")
+    }
+
+    func testOverlappingFavoriteEditsKeepTheLastStoredValue() async {
+        let favorites = GatedFavorites()
+        let (vm, _) = makeViewModel(favorites: favorites)
+        await vm.onAction(.appeared)
+        let first = Task { await vm.onAction(.favoriteToggled) }   // true, stored
+        let second = Task { await vm.onAction(.favoriteToggled) }  // false, refused
+        while favorites.waiting < 2 { await Task.yield() }
+        favorites.answer(true)
+        await first.value
+        favorites.answer(false)
+        await second.value
+        XCTAssertEqual(vm.state.current?.item.isFavorite, true)
     }
 
     func testNoFavoritesWithoutEditor() async {

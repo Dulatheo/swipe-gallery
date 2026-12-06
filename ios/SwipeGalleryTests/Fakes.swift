@@ -90,3 +90,22 @@ final class InMemoryPreferences: PreferencesStoring {
     var hintShown: Bool
     init(hintShown: Bool = true) { self.hintShown = hintShown }
 }
+
+/// Holds every favorite request until the test answers it, to reproduce overlapping requests.
+@MainActor
+final class GatedFavorites: FavoritesEditing, @unchecked Sendable {
+    private var pending: [CheckedContinuation<Bool, Never>] = []
+    var waiting: Int { pending.count }
+
+    nonisolated func setFavorite(_ id: String, _ isFavorite: Bool) async -> Bool {
+        await withCheckedContinuation { continuation in
+            Task { @MainActor in self.pending.append(continuation) }
+        }
+    }
+
+    /// Answers the oldest waiting request.
+    func answer(_ saved: Bool) {
+        guard !pending.isEmpty else { return }
+        pending.removeFirst().resume(returning: saved)
+    }
+}

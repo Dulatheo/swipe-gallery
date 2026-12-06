@@ -55,7 +55,6 @@ struct AlbumMenu: View {
             border: SGBorder.card,
             shadow: SGShadow.large
         )
-        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var rows: some View {

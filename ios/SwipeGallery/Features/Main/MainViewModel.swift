@@ -222,13 +222,30 @@ final class MainViewModel: ObservableObject {
 
     // MARK: - Favorites
 
-    /// Shown at once; put back if the system refuses.
+    /// Favorite edits still in flight, per item: the newest request and the last value the system accepted.
+    private var favoriteEdits: [String: (generation: Int, confirmed: Bool)] = [:]
+
+    /// Shown at once. When the last request of a burst of taps finishes, the heart shows what the system
+    /// actually stored, so refused requests never leave a value that was not saved.
     private func toggleFavorite() async {
         guard let favorites, let card = state.current else { return }
+        let id = card.id
         let value = !card.item.isFavorite
+        var edit = favoriteEdits[id] ?? (generation: 0, confirmed: card.item.isFavorite)
+        edit.generation += 1
+        let generation = edit.generation
+        favoriteEdits[id] = edit
         state.current?.item.isFavorite = value
-        let saved = await favorites.setFavorite(card.id, value)
-        if !saved, state.current?.id == card.id { state.current?.item.isFavorite = !value }
+
+        let saved = await favorites.setFavorite(id, value)
+        guard var latest = favoriteEdits[id] else { return }
+        if saved { latest.confirmed = value }
+        guard latest.generation == generation else {
+            favoriteEdits[id] = latest
+            return
+        }
+        favoriteEdits[id] = nil
+        if state.current?.id == id { state.current?.item.isFavorite = latest.confirmed }
     }
 
     // MARK: - State
