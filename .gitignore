@@ -1,0 +1,54 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Secrets
+.env
+.env.*
+*.jks
+*.keystore
+keystore.properties
+*.p12
+*.mobileprovision
+GoogleService-Info.plist
+google-services.json
+
+# Xcode / iOS
+ios/*.xcodeproj
+ios/*.xcworkspace
+!ios/*.xcodeproj/project.xcworkspace/xcshareddata/
+DerivedData/
+build/
+xcuserdata/
+*.xcuserstate
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+*.xcresult
+.swiftpm/
+.build/
+
+# Android / Gradle
+.gradle/
+android/**/build/
+android/local.properties
+android/.idea/
+android/.kotlin/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# Editors
+.idea/
+.vscode/
+*.swp
+
+# Python (design tools)
+__pycache__/
+*.pyc
