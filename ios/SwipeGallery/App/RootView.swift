@@ -3,6 +3,7 @@ import SwiftUI
 struct RootView: View {
     @ObservedObject var viewModel: RootViewModel
     let makeMain: @MainActor () -> MainViewModel
+    let makeReview: @MainActor (@escaping (ReviewOutcome) -> Void) -> ReviewViewModel
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -23,7 +24,7 @@ struct RootView: View {
         case .limited:
             PermissionView(kind: .limited, send: send)
         case .main:
-            MainRoute(make: makeMain)
+            MainRoute(make: makeMain, makeReview: makeReview)
         }
     }
 
@@ -35,10 +36,15 @@ struct RootView: View {
 /// Owns the main view model for as long as the main screen is shown.
 private struct MainRoute: View {
     @StateObject private var viewModel: MainViewModel
+    let makeReview: @MainActor (@escaping (ReviewOutcome) -> Void) -> ReviewViewModel
 
-    init(make: @escaping @MainActor () -> MainViewModel) {
+    init(
+        make: @escaping @MainActor () -> MainViewModel,
+        makeReview: @escaping @MainActor (@escaping (ReviewOutcome) -> Void) -> ReviewViewModel
+    ) {
         _viewModel = StateObject(wrappedValue: make())
+        self.makeReview = makeReview
     }
 
-    var body: some View { MainView(viewModel: viewModel) }
+    var body: some View { MainView(viewModel: viewModel, makeReview: makeReview) }
 }

@@ -1,5 +1,8 @@
 package app.swipegallery.feature.main
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +32,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.swipegallery.R
 import app.swipegallery.designsystem.SgTheme
@@ -44,18 +48,29 @@ import app.swipegallery.designsystem.toTextStyle
 import app.swipegallery.domain.format.Formatters
 import app.swipegallery.domain.model.AlbumRef
 import app.swipegallery.domain.model.MediaKind
+import app.swipegallery.feature.common.sizeText
+import app.swipegallery.feature.done.DoneScreen
 import app.swipegallery.feature.main.components.CardFrame
 import app.swipegallery.feature.main.components.MainBottomBar
 import app.swipegallery.feature.main.components.MainProgress
 import app.swipegallery.feature.main.components.MainTopBar
 import app.swipegallery.feature.main.components.MediaCard
 import app.swipegallery.feature.main.components.SwipeableCard
+import app.swipegallery.feature.review.ReviewRoute
 
 @Composable
-fun MainRoute(viewModel: MainViewModel) {
+fun MainRoute(viewModel: MainViewModel, reviewFactory: ViewModelProvider.Factory) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) { viewModel.onAction(MainAction.Appeared) }
-    MainScreen(state, viewModel::onAction)
+    val overlay = state.reviewVisible || state.done != null
+    Box(Modifier.fillMaxSize()) {
+        // Hidden from screen readers while an overlay covers it.
+        Box(if (overlay) Modifier.clearAndSetSemantics {} else Modifier) { MainScreen(state, viewModel::onAction) }
+        AnimatedVisibility(state.reviewVisible, enter = slideInVertically { it }, exit = slideOutVertically { it }) {
+            ReviewRoute(state.reviewSession, reviewFactory) { viewModel.onAction(MainAction.ReviewFinished(it)) }
+        }
+        state.done?.let { summary -> DoneScreen(summary) { viewModel.onAction(MainAction.DoneClosed) } }
+    }
 }
 
 /** Main swipe screen. Stateless apart from the in-flight swipe command and drag progress. */
@@ -86,7 +101,7 @@ fun MainScreen(state: MainUiState, onAction: (MainAction) -> Unit) {
             enabled = state.current != null,
             onDelete = { command = SwipeDirection.Left },
             onKeep = { command = SwipeDirection.Right },
-            onConfirm = {}
+            onConfirm = { onAction(MainAction.ConfirmTapped) }
         )
     }
 }
@@ -150,13 +165,12 @@ private fun CardStack(state: MainUiState, command: SwipeDirection?, setCommand: 
 /** What the info panel shows that the label does not: the date for videos, format and size. */
 @Composable
 private fun cardValue(card: CardModel): String {
-    val mb = stringResource(R.string.units_mb)
-    val gb = stringResource(R.string.units_gb)
+    val size = card.details?.let { sizeText(it.fileSize) }
     return buildList {
         if (card.item.kind == MediaKind.Video) card.item.createdAtMillis?.let { add(Formatters.dateTime(it)) }
         card.details?.let { details ->
             if (details.format.isNotEmpty()) add(details.format)
-            add(Formatters.size(details.fileSize, mb, gb))
+            size?.let(::add)
         }
     }.joinToString(", ")
 }

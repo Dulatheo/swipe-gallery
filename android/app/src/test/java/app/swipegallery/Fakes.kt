@@ -3,13 +3,17 @@ package app.swipegallery
 import app.swipegallery.domain.DecisionStore
 import app.swipegallery.domain.ImagePrefetcher
 import app.swipegallery.domain.MediaCollection
+import app.swipegallery.domain.MediaDeleter
 import app.swipegallery.domain.MediaLibrary
 import app.swipegallery.domain.model.AlbumRef
 import app.swipegallery.domain.model.Decision
 import app.swipegallery.domain.model.DecisionState
+import app.swipegallery.domain.model.DeletionResult
 import app.swipegallery.domain.model.MediaDetails
 import app.swipegallery.domain.model.MediaItem
 import app.swipegallery.domain.model.MediaKind
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 class FakeCollection(
     private val ids: LongArray
@@ -32,12 +36,34 @@ class FakeCollection(
     }
 }
 
+/** Every item is 1 000 bytes. `collection` can be swapped to simulate changes made outside the app. */
 class FakeLibrary(
-    private val collection: MediaCollection
+    var collection: MediaCollection
 ) : MediaLibrary {
     override suspend fun collection(album: AlbumRef): MediaCollection = collection
 
     override suspend fun details(id: Long) = MediaDetails("HEIC", 3_200_000)
+
+    override suspend fun items(ids: Collection<Long>): List<MediaItem> {
+        val wanted = ids.toHashSet()
+        return (0 until collection.count).map(collection::itemAt).filter { it.id in wanted }
+    }
+
+    override suspend fun sizes(ids: Collection<Long>): Map<Long, Long> = items(ids).associate { it.id to 1_000L }
+
+    override fun changes(): Flow<Unit> = emptyFlow()
+}
+
+/** Answers with `result`, or deletes everything requested when it is null. */
+class FakeDeleter(
+    var result: DeletionResult? = null
+) : MediaDeleter {
+    val requests = mutableListOf<List<Long>>()
+
+    override suspend fun delete(items: List<MediaItem>): DeletionResult {
+        requests += items.map(MediaItem::id)
+        return result ?: DeletionResult.Deleted(items.map(MediaItem::id), movedToTrash = true)
+    }
 }
 
 class FakePrefetcher : ImagePrefetcher {

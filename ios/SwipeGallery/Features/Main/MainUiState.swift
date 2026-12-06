@@ -23,6 +23,9 @@ struct MainUiState: Equatable {
     var canUndo = false
     /// Bumped when a swipe could not be saved, so the view rebuilds the card back in place.
     var cardGeneration = 0
+    var reviewVisible = false
+    /// Set after a deletion; shows the "Done" screen.
+    var done: DeletionSummary?
 
     var progress: Double { totalCount == 0 ? 0 : Double(decidedCount) / Double(totalCount) }
 }

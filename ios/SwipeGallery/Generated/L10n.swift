@@ -32,6 +32,8 @@ enum L10n {
         static func keepSelected(n: String) -> String { format("review.keepSelected", n) }
         static var footerDefault: String { text("review.footerDefault") }
         static var footerSelecting: String { text("review.footerSelecting") }
+        static func summarySingle(items: String, size: String) -> String { format("review.summarySingle", items, size) }
+        static var deleteFailed: String { text("review.deleteFailed") }
     }
     enum KeepAlert {
         static func title(n: String) -> String { format("keepAlert.title", n) }
@@ -49,6 +51,7 @@ enum L10n {
         static var cta: String { text("done.cta") }
         static var noteAndroidTrash: String { text("done.noteAndroidTrash") }
         static var noteAndroidPermanent: String { text("done.noteAndroidPermanent") }
+        static func deletedSingle(items: String) -> String { format("done.deletedSingle", items) }
     }
     enum A11y {
         static func pickAlbum(album: String) -> String { format("a11y.pickAlbum", album) }
@@ -67,6 +70,8 @@ enum L10n {
         static func itemNotSelected(title: String) -> String { format("a11y.itemNotSelected", title) }
         static var deleteAction: String { text("a11y.deleteAction") }
         static var keepAction: String { text("a11y.keepAction") }
+        static func gridPhoto(date: String) -> String { format("a11y.gridPhoto", date) }
+        static func gridVideo(duration: String) -> String { format("a11y.gridVideo", duration) }
     }
     enum Count {
         static func photos(_ n: Int) -> String { plural("count.photos", n) }

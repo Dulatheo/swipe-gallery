@@ -21,10 +21,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
-import app.swipegallery.R
 import app.swipegallery.designsystem.SgFontScaleCap
 import app.swipegallery.designsystem.SgTheme
 import app.swipegallery.designsystem.generated.SgAccent
@@ -39,6 +37,7 @@ import app.swipegallery.designsystem.sgSurface
 import app.swipegallery.designsystem.toTextStyle
 import app.swipegallery.domain.format.Formatters
 import app.swipegallery.domain.model.MediaKind
+import app.swipegallery.feature.common.sizeText
 import app.swipegallery.feature.main.CardModel
 import coil3.compose.AsyncImage
 
@@ -68,7 +67,7 @@ private fun InfoPanel(card: CardModel, modifier: Modifier = Modifier) {
         if (details == null) {
             " "
         } else {
-            listOf(details.format, Formatters.size(details.fileSize, stringResource(R.string.units_mb), stringResource(R.string.units_gb)))
+            listOf(details.format, sizeText(details.fileSize))
                 .filter { it.isNotEmpty() }
                 .joinToString(" · ")
         }

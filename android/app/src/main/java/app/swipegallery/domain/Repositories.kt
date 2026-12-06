@@ -3,8 +3,10 @@ package app.swipegallery.domain
 import app.swipegallery.domain.model.AlbumRef
 import app.swipegallery.domain.model.Decision
 import app.swipegallery.domain.model.DecisionState
+import app.swipegallery.domain.model.DeletionResult
 import app.swipegallery.domain.model.MediaDetails
 import app.swipegallery.domain.model.MediaItem
+import kotlinx.coroutines.flow.Flow
 
 /** Persistent decisions and the "freed in total" counter. */
 interface DecisionStore {
@@ -33,6 +35,20 @@ interface MediaLibrary {
     suspend fun collection(album: AlbumRef): MediaCollection
 
     suspend fun details(id: Long): MediaDetails?
+
+    /** The items that still exist, newest first. Missing ids are left out. */
+    suspend fun items(ids: Collection<Long>): List<MediaItem>
+
+    /** File size of each existing item, in bytes. */
+    suspend fun sizes(ids: Collection<Long>): Map<Long, Long>
+
+    /** Emits whenever the library changes (items added, edited or deleted). Cold; observes while collected. */
+    fun changes(): Flow<Unit>
+}
+
+/** Deletes items through the platform, asking the user where the system requires it. */
+interface MediaDeleter {
+    suspend fun delete(items: List<MediaItem>): DeletionResult
 }
 
 /** Warms the image cache for the next cards and cancels requests for cards that are no longer upcoming. */

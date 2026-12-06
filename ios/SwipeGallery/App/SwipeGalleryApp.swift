@@ -13,7 +13,7 @@ struct SwipeGalleryApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView(viewModel: root, makeMain: container.makeMainViewModel)
+            RootView(viewModel: root, makeMain: container.makeMainViewModel, makeReview: container.makeReviewViewModel)
         }
     }
 }

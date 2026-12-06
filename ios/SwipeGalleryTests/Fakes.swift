@@ -14,10 +14,34 @@ struct FakeCollection: MediaCollection {
     }
 }
 
-struct FakeLibrary: MediaLibraryProviding {
-    let collection: FakeCollection
+/// Every item is 1 000 bytes. `collection` can be swapped to simulate outside changes.
+final class FakeLibrary: MediaLibraryProviding, @unchecked Sendable {
+    var collection: FakeCollection
+    init(collection: FakeCollection) { self.collection = collection }
+
     func collection(for album: AlbumRef) async -> MediaCollection { collection }
     func details(for id: String) async -> MediaDetails? { MediaDetails(format: "HEIC", fileSize: 3_200_000) }
+    func items(for ids: [String]) async -> [MediaItem] {
+        let wanted = Set(ids)
+        return collection.items.filter { wanted.contains($0.id) }
+    }
+    func sizes(of ids: [String]) async -> [String: Int64] {
+        let existing = Set(collection.items.map(\.id))
+        return Dictionary(uniqueKeysWithValues: ids.filter(existing.contains).map { ($0, 1_000) })
+    }
+    func changes() -> AsyncStream<Void> { AsyncStream { $0.finish() } }
+}
+
+/// Answers with `result`, or deletes everything requested when `result` is nil.
+final class FakeDeleter: MediaDeleting, @unchecked Sendable {
+    var result: DeletionResult?
+    private(set) var requests: [[String]] = []
+    init(result: DeletionResult? = nil) { self.result = result }
+
+    func delete(_ ids: [String]) async -> DeletionResult {
+        requests.append(ids)
+        return result ?? .deleted(ids)
+    }
 }
 
 @MainActor

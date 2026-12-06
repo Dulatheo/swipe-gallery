@@ -324,6 +324,40 @@
         }
       }
     },
+    "review.summarySingle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · frees %2$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · освободится %2$@"
+          }
+        }
+      }
+    },
+    "review.deleteFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t delete. Please try again."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не получилось удалить. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
     "keepAlert.title": {
       "extractionState": "manual",
       "localizations": {
@@ -541,6 +575,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Файлы удалены с телефона насовсем."
+          }
+        }
+      }
+    },
+    "done.deletedSingle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "deleted: %1$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "удалено: %1$@"
           }
         }
       }
@@ -813,6 +864,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Оставить"
+          }
+        }
+      }
+    },
+    "a11y.gridPhoto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Photo from %1$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Фото от %1$@"
+          }
+        }
+      }
+    },
+    "a11y.gridVideo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video, %1$@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Видео, %1$@"
           }
         }
       }

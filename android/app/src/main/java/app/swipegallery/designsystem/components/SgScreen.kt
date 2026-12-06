@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -27,14 +28,14 @@ import app.swipegallery.designsystem.generated.SgSpacing
 import app.swipegallery.designsystem.generated.SgTextStyle
 import app.swipegallery.designsystem.toTextStyle
 
-/** Screen container: themed background, safe area and the standard side / bottom insets. */
+/** Screen container: themed background (`null` to draw over what is behind), safe area and the standard insets. */
 @Composable
-fun SgScreen(content: @Composable ColumnScope.() -> Unit) {
+fun SgScreen(background: Color? = SgTheme.colors.background, content: @Composable ColumnScope.() -> Unit) {
     Column(
         modifier =
         Modifier
             .fillMaxSize()
-            .background(SgTheme.colors.background)
+            .then(if (background != null) Modifier.background(background) else Modifier)
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .padding(start = SgSpacing.ScreenSide, end = SgSpacing.ScreenSide, bottom = SgSpacing.ScreenBottom),
         verticalArrangement = Arrangement.spacedBy(SgSpacing.Gap),

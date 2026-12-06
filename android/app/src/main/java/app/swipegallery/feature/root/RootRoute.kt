@@ -20,7 +20,7 @@ import app.swipegallery.feature.permission.PermissionScreen
 import app.swipegallery.feature.permission.PermissionScreenKind
 
 @Composable
-fun RootRoute(viewModel: RootViewModel, mainFactory: ViewModelProvider.Factory) {
+fun RootRoute(viewModel: RootViewModel, mainFactory: ViewModelProvider.Factory, reviewFactory: ViewModelProvider.Factory) {
     val screen by viewModel.screen.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val launcher =
@@ -46,6 +46,6 @@ fun RootRoute(viewModel: RootViewModel, mainFactory: ViewModelProvider.Factory) 
         RootScreen.Onboarding -> OnboardingScreen(onRequestAccess = { viewModel.onAction(RootAction.RequestAccess) })
         RootScreen.Denied -> PermissionScreen(PermissionScreenKind.Denied, viewModel::onAction)
         RootScreen.Limited -> PermissionScreen(PermissionScreenKind.Limited, viewModel::onAction)
-        RootScreen.Main -> MainRoute(viewModel(factory = mainFactory))
+        RootScreen.Main -> MainRoute(viewModel(factory = mainFactory), reviewFactory)
     }
 }

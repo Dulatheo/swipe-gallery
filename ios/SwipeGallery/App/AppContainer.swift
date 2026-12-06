@@ -9,14 +9,17 @@ final class AppContainer {
     let library: MediaLibraryProviding
     let images: ImageProviding
     let engine: DecisionEngine
+    let deleter: MediaDeleting
 
     init(
         permission: LibraryPermissionProviding = PhotoLibraryPermission(),
         navigator: SystemNavigating = SystemNavigator(),
         library: MediaLibraryProviding = PhotoMediaLibrary(),
         images: ImageProviding? = nil,
+        deleter: MediaDeleting = PhotoDeleter(),
         store: DecisionStoring? = nil
     ) {
+        self.deleter = deleter
         self.permission = permission
         self.navigator = navigator
         self.library = library
@@ -30,6 +33,10 @@ final class AppContainer {
 
     func makeMainViewModel() -> MainViewModel {
         MainViewModel(library: library, images: images, engine: engine, album: .all(title: L10n.Album.all))
+    }
+
+    func makeReviewViewModel(onFinish: @escaping (ReviewOutcome) -> Void) -> ReviewViewModel {
+        ReviewViewModel(library: library, deleter: deleter, images: images, engine: engine, onFinish: onFinish)
     }
 
     private static func makeStore() -> DecisionStoring {

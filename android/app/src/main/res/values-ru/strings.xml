@@ -20,6 +20,8 @@
     <string name="review_keep_selected">Оставить (%1$s)</string>
     <string name="review_footer_default">Телефон ещё раз попросит подтвердить удаление</string>
     <string name="review_footer_selecting">Оставленные вернутся в разбор, удаление телефон подтвердит отдельно</string>
+    <string name="review_summary_single">%1$s · освободится %2$s</string>
+    <string name="review_delete_failed">Не получилось удалить. Попробуйте ещё раз.</string>
     <string name="keep_alert_title">Оставить все %1$s\?</string>
     <string name="keep_alert_body">Все фото и видео, которые вы собирались удалить, останутся в галерее. Они вернутся в разбор, и вы сможете решить заново.</string>
     <string name="keep_alert_confirm">Да, оставить все</string>
@@ -33,6 +35,7 @@
     <string name="done_cta">Продолжить разбор</string>
     <string name="done_note_android_trash">Ещё 30 дней удалённое лежит в корзине галереи. Очистите корзину, чтобы место освободилось сразу.</string>
     <string name="done_note_android_permanent">Файлы удалены с телефона насовсем.</string>
+    <string name="done_deleted_single">удалено: %1$s</string>
     <string name="a11y_pick_album">Выбрать альбом: %1$s</string>
     <string name="a11y_close_menu">Закрыть меню</string>
     <string name="a11y_photo_undo">Фото от %1$s. Нажмите, чтобы вернуть предыдущее</string>
@@ -49,6 +52,8 @@
     <string name="a11y_item_not_selected">%1$s, не выбрано</string>
     <string name="a11y_delete_action">Удалить</string>
     <string name="a11y_keep_action">Оставить</string>
+    <string name="a11y_grid_photo">Фото от %1$s</string>
+    <string name="a11y_grid_video">Видео, %1$s</string>
     <plurals name="count_photos">
         <item quantity="one">%1$d фото</item>
         <item quantity="few">%1$d фото</item>
