@@ -21,7 +21,8 @@ extension MediaItem {
             id: asset.localIdentifier,
             kind: asset.mediaType == .video ? .video : .photo,
             createdAt: asset.creationDate,
-            duration: asset.duration
+            duration: asset.duration,
+            isFavorite: asset.isFavorite
         )
     }
 }
@@ -41,10 +42,12 @@ struct PhotoMediaLibrary: MediaLibraryProviding {
 
     func collection(for album: AlbumRef) async -> MediaCollection {
         let options = Self.fetchOptions()
-        guard let albumId = album.id,
-              let collection = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [albumId], options: nil).firstObject
-        else {
+        guard let albumId = album.id else {
             return PhotoMediaCollection(fetchResult: PHAsset.fetchAssets(with: options))
+        }
+        guard let collection = PHAssetCollection.fetchAssetCollections(withLocalIdentifiers: [albumId], options: nil).firstObject else {
+            // The album was deleted: show it as empty rather than silently switching to all photos.
+            return PhotoMediaCollection(fetchResult: PHAsset.fetchAssets(withLocalIdentifiers: [], options: nil))
         }
         return PhotoMediaCollection(fetchResult: PHAsset.fetchAssets(in: collection, options: options))
     }
@@ -82,6 +85,33 @@ struct PhotoMediaLibrary: MediaLibraryProviding {
             PHPhotoLibrary.shared().register(observer)
             continuation.onTermination = { _ in PHPhotoLibrary.shared().unregisterChangeObserver(observer) }
         }
+    }
+
+    func albums(allTitle: String) async -> [Album] {
+        let options = Self.fetchOptions()
+        var result = [Album(ref: .all(title: allTitle), count: PHAsset.fetchAssets(with: options).count)]
+        // Non-empty system albums first, in the system's order, then all of the user's own albums by name.
+        let hidden: Set<PHAssetCollectionSubtype> = [.smartAlbumAllHidden, .smartAlbumUserLibrary]
+        PHAssetCollection.fetchAssetCollections(with: .smartAlbum, subtype: .any, options: nil).enumerateObjects { collection, _, _ in
+            // "Recently Deleted" has no public constant; its raw value is stable since iOS 8.
+            guard !hidden.contains(collection.assetCollectionSubtype), collection.assetCollectionSubtype.rawValue != Self.recentlyDeleted
+            else { return }
+            Self.append(collection, options: options, includeEmpty: false, to: &result)
+        }
+        var own: [Album] = []
+        PHAssetCollection.fetchAssetCollections(with: .album, subtype: .any, options: nil).enumerateObjects { collection, _, _ in
+            Self.append(collection, options: options, includeEmpty: true, to: &own)
+        }
+        own.sort { $0.ref.title.localizedStandardCompare($1.ref.title) == .orderedAscending }
+        return result + own
+    }
+
+    private static let recentlyDeleted = 1_000_000_201
+
+    private static func append(_ collection: PHAssetCollection, options: PHFetchOptions, includeEmpty: Bool, to albums: inout [Album]) {
+        let assets = PHAsset.fetchAssets(in: collection, options: options)
+        guard includeEmpty || assets.firstObject != nil else { return }
+        albums.append(Album(ref: AlbumRef(id: collection.localIdentifier, title: collection.localizedTitle ?? ""), count: assets.count))
     }
 
     /// Sum of the asset's resources (original photo/video plus paired Live Photo video).

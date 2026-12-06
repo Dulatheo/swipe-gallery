@@ -34,6 +34,9 @@ enum SGColor {
     static let unselectedCardShade = Color(sgHex: 0x000000, opacity: 0.12)
     static let alertScrim = Color(sgHex: 0x0A0814, opacity: 0.55)
     static let menuScrim = Color(sgHex: 0x0A0814, opacity: 0.28)
+    static let hintFingerFill = Color(sgHex: 0xFFFFFF, opacity: 0.45)
+    static let hintFingerBorder = Color(sgHex: 0xFFFFFF)
+    static let hintFingerShadow = Color(sgHex: 0x000000, opacity: 0.25)
     static let confetti: [Color] = [Color(sgHex: 0xC6F432), Color(sgHex: 0xFF7A45), Color(sgHex: 0x22C55E), Color(sgHex: 0x2A62F0), Color(sgHex: 0xFFFFFF), Color(sgHex: 0xFFD23F)]
 }
 
@@ -94,10 +97,13 @@ enum SGSize {
     static let grabberHeight: CGFloat = 5
     static let sheetTopInset: CGFloat = 44
     static let hintFinger: CGFloat = 60
+    static let hintFingerShadowBlur: CGFloat = 7
+    static let hintFingerShadowY: CGFloat = 4
     static let trackerHeight: CGFloat = 4
     static let alertMaxWidth: CGFloat = 330
     static let icon: CGFloat = 20
     static let iconLarge: CGFloat = 28
+    static let iconMedium: CGFloat = 24
     static let iconSmall: CGFloat = 18
     static let badgeIcon: CGFloat = 40
     static let stickerWidth: CGFloat = 118
@@ -167,6 +173,7 @@ enum SGMotion {
     static let hintLoopSeconds: CGFloat = 7
     static let hintSwipeOffset: CGFloat = 110
     static let hintSwipeRotationDegrees: CGFloat = 9
+    static let hintFingerTravel: CGFloat = 100
     static let nextCardScaleIdle: CGFloat = 0.94
     static let nextCardScaleSwiping: CGFloat = 0.98
     static let confirmPulseScale: CGFloat = 1.3

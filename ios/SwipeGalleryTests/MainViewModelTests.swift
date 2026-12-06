@@ -6,14 +6,19 @@ final class MainViewModelTests: XCTestCase {
     private func makeViewModel(
         count: Int = 6,
         store: DecisionStoring = InMemoryDecisionStore(),
-        library: FakeLibrary? = nil
+        library: FakeLibrary? = nil,
+        favorites: FakeFavorites? = FakeFavorites(),
+        preferences: InMemoryPreferences = InMemoryPreferences()
     ) -> (MainViewModel, FakeImages) {
         let images = FakeImages()
         let vm = MainViewModel(
             library: library ?? FakeLibrary(collection: .photos(count)),
             images: images,
+            videos: FakeVideos(),
+            favorites: favorites,
+            preferences: preferences,
             engine: DecisionEngine(store: store),
-            album: .all(title: "All")
+            allAlbum: .all(title: "All")
         )
         return (vm, images)
     }
@@ -154,6 +159,153 @@ final class MainViewModelTests: XCTestCase {
         await vm.onAction(.undo)
         XCTAssertEqual(vm.state.current?.id, "a2", "the undone card is found at its shifted index")
         XCTAssertEqual(vm.state.decidedCount, 1)
+    }
+
+    // MARK: - Stage 4
+
+    func testAlbumMenuListsAlbumsAndSwitches() async {
+        let library = FakeLibrary(collection: .photos(6))
+        library.albumCollections["Trips"] = FakeCollection(items: Array(FakeCollection.photos(6).items.suffix(2)))
+        let (vm, _) = makeViewModel(library: library)
+        await vm.onAction(.appeared)
+
+        await vm.onAction(.albumButtonTapped)
+        XCTAssertTrue(vm.state.menuOpen)
+        XCTAssertEqual(vm.state.albums.map(\.ref.title), ["All", "Trips"])
+        XCTAssertEqual(vm.state.albums.map(\.count), [6, 2])
+
+        let trips = vm.state.albums[1].ref
+        await vm.onAction(.albumSelected(trips))
+        XCTAssertFalse(vm.state.menuOpen)
+        XCTAssertEqual(vm.state.album, trips)
+        XCTAssertEqual(vm.state.totalCount, 2)
+        XCTAssertEqual(vm.state.current?.id, "a4")
+    }
+
+    func testDecisionsCarryAcrossAlbums() async {
+        let library = FakeLibrary(collection: .photos(6))
+        library.albumCollections["Trips"] = FakeCollection(items: Array(FakeCollection.photos(6).items.prefix(3)))
+        let (vm, _) = makeViewModel(library: library)
+        await vm.onAction(.appeared)
+        await vm.swipeCurrent(.right)
+        await vm.onAction(.albumSelected(AlbumRef(id: "Trips", title: "Trips")))
+        XCTAssertEqual(vm.state.decidedCount, 1)
+        XCTAssertEqual(vm.state.current?.id, "a1")
+    }
+
+    func testUndoOfCardFromAnotherAlbumRecounts() async {
+        let library = FakeLibrary(collection: .photos(6))
+        library.albumCollections["Trips"] = FakeCollection(items: Array(FakeCollection.photos(6).items.suffix(2)))
+        let (vm, _) = makeViewModel(library: library)
+        await vm.onAction(.appeared)
+        await vm.swipeCurrent(.right)
+        await vm.onAction(.albumSelected(AlbumRef(id: "Trips", title: "Trips")))
+        await vm.swipeCurrent(.left)
+        XCTAssertEqual(vm.state.decidedCount, 1)
+
+        await vm.onAction(.undo) // a4, in this album
+        XCTAssertEqual(vm.state.current?.id, "a4")
+        XCTAssertEqual(vm.state.decidedCount, 0)
+        await vm.onAction(.undo) // a0, not in this album
+        XCTAssertEqual(vm.state.current?.id, "a4")
+        XCTAssertEqual(vm.state.decidedCount, 0)
+        XCTAssertFalse(vm.state.canUndo)
+    }
+
+    func testSelectingTheSameAlbumOnlyClosesTheMenu() async {
+        let (vm, _) = makeViewModel()
+        await vm.onAction(.appeared)
+        await vm.swipeCurrent(.right)
+        await vm.onAction(.albumButtonTapped)
+        await vm.onAction(.albumSelected(.all(title: "All")))
+        XCTAssertFalse(vm.state.menuOpen)
+        XCTAssertEqual(vm.state.current?.id, "a1")
+        await vm.onAction(.albumButtonTapped)
+        await vm.onAction(.menuDismissed)
+        XCTAssertFalse(vm.state.menuOpen)
+    }
+
+    func testEmptyAlbumPhase() async {
+        let (vm, _) = makeViewModel()
+        await vm.onAction(.appeared)
+        await vm.onAction(.albumSelected(AlbumRef(id: "Nothing", title: "Nothing")))
+        XCTAssertEqual(vm.state.phase, .empty)
+        XCTAssertNil(vm.state.current)
+    }
+
+    func testSoundStaysOnForTheSession() async {
+        let (vm, _) = makeViewModel()
+        await vm.onAction(.appeared)
+        XCTAssertFalse(vm.state.soundOn)
+        await vm.onAction(.soundToggled)
+        await vm.swipeCurrent(.right)
+        XCTAssertTrue(vm.state.soundOn)
+    }
+
+    func testFavoriteIsShownAtOnceAndRevertedWhenRefused() async {
+        let favorites = FakeFavorites()
+        let (vm, _) = makeViewModel(favorites: favorites)
+        await vm.onAction(.appeared)
+        XCTAssertTrue(vm.state.favoritesEnabled)
+        await vm.onAction(.favoriteToggled)
+        XCTAssertEqual(vm.state.current?.item.isFavorite, true)
+        XCTAssertEqual(favorites.changes.map(\.0), ["a0"])
+
+        favorites.succeeds = false
+        await vm.onAction(.favoriteToggled)
+        XCTAssertEqual(vm.state.current?.item.isFavorite, true, "refused change is put back")
+    }
+
+    func testNoFavoritesWithoutEditor() async {
+        let (vm, _) = makeViewModel(favorites: nil)
+        await vm.onAction(.appeared)
+        XCTAssertFalse(vm.state.favoritesEnabled)
+        await vm.onAction(.favoriteToggled)
+        XCTAssertEqual(vm.state.current?.item.isFavorite, false)
+    }
+
+    func testHintPlaysOnceOnFirstLaunch() async {
+        let preferences = InMemoryPreferences(hintShown: false)
+        let (vm, _) = makeViewModel(preferences: preferences)
+        await vm.onAction(.appeared)
+        XCTAssertTrue(vm.state.hintPending)
+        await vm.onAction(.hintFinished)
+        XCTAssertFalse(vm.state.hintPending)
+        XCTAssertTrue(preferences.hintShown)
+
+        let (again, _) = makeViewModel(preferences: preferences)
+        await again.onAction(.appeared)
+        XCTAssertFalse(again.state.hintPending)
+    }
+
+    func testAllSortedCountsKeptItems() async {
+        let (vm, _) = makeViewModel(count: 3)
+        await vm.onAction(.appeared)
+        await vm.swipeCurrent(.right)
+        await vm.swipeCurrent(.left)
+        await vm.swipeCurrent(.right)
+        XCTAssertEqual(vm.state.phase, .finished)
+        XCTAssertEqual(vm.state.keptCount, 2)
+        XCTAssertEqual(vm.state.pendingCount, 1)
+        await vm.onAction(.undo)
+        XCTAssertEqual(vm.state.keptCount, 1)
+        XCTAssertEqual(vm.state.phase, .reviewing)
+    }
+
+    func testHintFrameFollowsTheKeyframes() {
+        let rest = HintFrame.at(0)
+        XCTAssertEqual(rest.cardOffset, 0)
+        XCTAssertEqual(rest.fingerOpacity, 0)
+        let keep = HintFrame.at(0.22 * 7)
+        XCTAssertEqual(keep.cardOffset, 110, accuracy: 0.001)
+        XCTAssertEqual(keep.keepAmount, 1, accuracy: 0.001)
+        XCTAssertEqual(keep.behindScale, 0.98, accuracy: 0.001)
+        let delete = HintFrame.at(0.46 * 7)
+        XCTAssertEqual(delete.cardOffset, -110, accuracy: 0.001)
+        XCTAssertEqual(delete.deleteAmount, 1, accuracy: 0.001)
+        XCTAssertEqual(delete.fingerOffset, -100, accuracy: 0.001)
+        XCTAssertEqual(HintFrame.at(0.66 * 7).buttonScale, 1.3, accuracy: 0.001)
+        XCTAssertEqual(HintFrame.at(7 + 0.22 * 7).cardOffset, 110, accuracy: 0.001, "second loop")
     }
 }
 

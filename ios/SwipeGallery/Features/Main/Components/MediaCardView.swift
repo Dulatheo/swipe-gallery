@@ -1,12 +1,28 @@
+import AVFoundation
 import SwiftUI
 
-/// Photo or video preview with the white info panel.
+/// What the top card can do beyond showing the media: play video with sound, mark a favorite.
+struct CardControls {
+    /// False while something covers the card (menu, review sheet).
+    let playing: Bool
+    let soundOn: Bool
+    let showsFavorite: Bool
+    let loadVideo: (String) async -> AVPlayerItem?
+    let onToggleSound: () -> Void
+    let onToggleFavorite: () -> Void
+}
+
+/// Photo or video preview with the white info panel. `controls` is nil for the card underneath.
 struct MediaCardView: View {
     let card: CardModel
     let loadImage: (String, CGSize) async -> UIImage?
+    var controls: CardControls?
 
     @Environment(\.displayScale) private var displayScale
     @State private var image: UIImage?
+    @StateObject private var video = CardVideoPlayer()
+
+    private var isVideo: Bool { card.item.kind == .video }
 
     var body: some View {
         GeometryReader { proxy in
@@ -19,13 +35,32 @@ struct MediaCardView: View {
                         .frame(width: proxy.size.width, height: proxy.size.height)
                         .clipped()
                 }
-                if card.item.kind == .video {
+                if isVideo, let controls {
+                    CardVideoLayer(
+                        id: card.id,
+                        playing: controls.playing,
+                        soundOn: controls.soundOn,
+                        load: controls.loadVideo,
+                        video: video
+                    )
+                        .frame(width: proxy.size.width, height: proxy.size.height)
+                }
+                if isVideo {
                     DurationPill(seconds: card.item.duration)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                         .padding(SGSpacing.gap)
                 }
-                InfoPanel(card: card)
-                    .padding(SGSpacing.infoPanelInset)
+                if isVideo, let controls {
+                    SoundButton(soundOn: controls.soundOn, action: controls.onToggleSound)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                        .padding(SGSpacing.smallPlus)
+                }
+                InfoPanel(
+                    card: card,
+                    progress: isVideo && controls != nil ? video.progress : nil,
+                    onToggleFavorite: controls?.showsFavorite == true ? controls?.onToggleFavorite : nil
+                )
+                .padding(SGSpacing.infoPanelInset)
             }
             .task(id: TaskKey(id: card.id, size: proxy.size)) {
                 let pixels = CGSize(width: proxy.size.width * displayScale, height: proxy.size.height * displayScale)
@@ -40,20 +75,32 @@ struct MediaCardView: View {
     }
 }
 
-/// Date, format and size; always on a light panel in both themes.
+/// Date, format and size, the playback bar of a video and the favorite heart;
+/// always on a light panel in both themes.
 private struct InfoPanel: View {
     let card: CardModel
+    /// Playback position of the playing video, nil otherwise.
+    let progress: Double?
+    /// Nil hides the heart (the card underneath, or no favorites on the platform).
+    let onToggleFavorite: (() -> Void)?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: SGSpacing.tiny) {
-            Text(card.item.createdAt.map { Formatters.dateTime($0) } ?? " ")
-                .sgFont(SGTextStyle.date)
-                .foregroundStyle(SGColor.infoPanelText)
-            Text(meta)
-                .sgFont(SGTextStyle.small)
-                .foregroundStyle(SGColor.infoPanelTextSecondary)
+        HStack(spacing: SGSpacing.smallPlus) {
+            VStack(alignment: .leading, spacing: SGSpacing.tiny) {
+                Text(card.item.createdAt.map { Formatters.dateTime($0) } ?? " ")
+                    .sgFont(SGTextStyle.date)
+                    .foregroundStyle(SGColor.infoPanelText)
+                Text(meta)
+                    .sgFont(SGTextStyle.small)
+                    .foregroundStyle(SGColor.infoPanelTextSecondary)
+                if let progress { PlaybackBar(progress: progress).padding(.top, SGSpacing.xsmall) }
+            }
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let onToggleFavorite {
+                FavoriteButton(isFavorite: card.item.isFavorite, action: onToggleFavorite)
+            }
         }
-        .lineLimit(1)
         .frame(maxWidth: .infinity, minHeight: SGSize.touchMin, alignment: .leading)
         .padding(.vertical, SGSpacing.medium)
         .padding(.leading, SGSpacing.inner)
@@ -73,6 +120,43 @@ private struct InfoPanel: View {
         return [details.format, Formatters.size(details.fileSize)]
             .filter { !$0.isEmpty }
             .joined(separator: " · ")
+    }
+}
+
+private struct PlaybackBar: View {
+    let progress: Double
+
+    var body: some View {
+        GeometryReader { proxy in
+            Rectangle()
+                .fill(SGColor.infoPanelText)
+                .frame(width: proxy.size.width * progress)
+        }
+        .frame(height: SGSize.trackerHeight)
+        .background(SGColor.infoPanelTrack)
+        .clipShape(RoundedRectangle(cornerRadius: SGRadius.tracker))
+    }
+}
+
+/// Red filled heart for favorites, an ink outline otherwise.
+private struct FavoriteButton: View {
+    let isFavorite: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Group {
+                if isFavorite {
+                    SGIcon.heartFill.image.resizable().foregroundStyle(SGColor.favorite)
+                } else {
+                    SGIcon.heart.image.resizable().foregroundStyle(SGColor.infoPanelText)
+                }
+            }
+            .frame(width: SGSize.iconMedium, height: SGSize.iconMedium)
+            .frame(width: SGSize.iconButton, height: SGSize.iconButton)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(SGPressStyle())
     }
 }
 

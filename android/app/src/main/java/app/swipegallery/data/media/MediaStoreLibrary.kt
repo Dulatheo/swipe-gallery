@@ -10,6 +10,7 @@ import android.provider.MediaStore
 import android.provider.MediaStore.Files.FileColumns
 import app.swipegallery.domain.MediaCollection
 import app.swipegallery.domain.MediaLibrary
+import app.swipegallery.domain.model.Album
 import app.swipegallery.domain.model.AlbumRef
 import app.swipegallery.domain.model.MediaDetails
 import app.swipegallery.domain.model.MediaItem
@@ -77,6 +78,25 @@ class MediaStoreLibrary(
         awaitClose { resolver.unregisterContentObserver(observer) }
     }.conflate()
 
+    override suspend fun albums(): List<Album> = withContext(io) {
+        // One pass over two small columns; GROUP BY is not available through the API on every version.
+        val counts = HashMap<String, Int>()
+        val names = HashMap<String, String>()
+        var total = 0
+        resolver.query(filesUri, arrayOf(BUCKET_ID, BUCKET_NAME), MEDIA_SELECTION, MEDIA_ARGS, null)?.use { cursor ->
+            while (cursor.moveToNext()) {
+                total++
+                val id = cursor.getString(0) ?: continue
+                counts[id] = (counts[id] ?: 0) + 1
+                cursor.getString(1)?.let { names.putIfAbsent(id, it) }
+            }
+        }
+        val buckets =
+            counts.mapNotNull { (id, count) -> names[id]?.let { Album(AlbumRef.Bucket(id, it), count) } }
+                .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { (it.ref as AlbumRef.Bucket).title })
+        listOf(Album(AlbumRef.All, total)) + buckets
+    }
+
     /** Reads matching rows, newest first, into primitive arrays. */
     private fun query(selection: String, args: Array<String>): ArrayMediaCollection {
         val projection = arrayOf(FileColumns._ID, FileColumns.MEDIA_TYPE, DATE_TAKEN, FileColumns.DATE_ADDED, DURATION)
@@ -116,6 +136,7 @@ class MediaStoreLibrary(
         const val DATE_TAKEN = "datetaken"
         const val DURATION = "duration"
         const val BUCKET_ID = "bucket_id"
+        const val BUCKET_NAME = "bucket_display_name"
         const val MILLIS_PER_SECOND = 1000L
 
         /** Stays well under SQLite's bound-parameter limit (999 on old devices). */

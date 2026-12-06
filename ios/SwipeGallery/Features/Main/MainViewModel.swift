@@ -1,7 +1,8 @@
+import AVFoundation
 import Foundation
 import UIKit
 
-/// Main screen: the card queue, decisions, undo and progress.
+/// Main screen: the card queue, decisions, undo, progress, albums, video sound and favorites.
 @MainActor
 final class MainViewModel: ObservableObject {
     enum Action {
@@ -13,6 +14,13 @@ final class MainViewModel: ObservableObject {
         case confirmTapped
         case reviewFinished(ReviewOutcome)
         case doneClosed
+        case albumButtonTapped
+        case menuDismissed
+        case albumSelected(AlbumRef)
+        case soundToggled
+        case favoriteToggled
+        /// The hint finished, was interrupted by a touch, or was skipped (Reduce Motion).
+        case hintFinished
     }
 
     /// How many upcoming cards are kept warm.
@@ -23,18 +31,37 @@ final class MainViewModel: ObservableObject {
 
     private let library: MediaLibraryProviding
     private let images: ImageProviding
+    private let videos: VideoProviding
+    private let favorites: FavoritesEditing?
+    private let preferences: PreferencesStoring
     private let engine: DecisionEngine
+    /// "All photos", the first album in the menu.
+    private let allAlbum: AlbumRef
     private var collection: MediaCollection?
     private var queue: ReviewQueue?
     private var cardPixelSize: CGSize = .zero
     private var detailsTask: Task<Void, Never>?
     private var changesTask: Task<Void, Never>?
 
-    init(library: MediaLibraryProviding, images: ImageProviding, engine: DecisionEngine, album: AlbumRef) {
+    /// `favorites` is nil where the platform has no favorites.
+    init(
+        library: MediaLibraryProviding,
+        images: ImageProviding,
+        videos: VideoProviding,
+        favorites: FavoritesEditing?,
+        preferences: PreferencesStoring,
+        engine: DecisionEngine,
+        allAlbum: AlbumRef
+    ) {
         self.library = library
         self.images = images
+        self.videos = videos
+        self.favorites = favorites
+        self.preferences = preferences
         self.engine = engine
-        state = MainUiState(album: album)
+        self.allAlbum = allAlbum
+        state = MainUiState(album: allAlbum)
+        state.favoritesEnabled = favorites != nil
     }
 
     func onAction(_ action: Action) async {
@@ -44,7 +71,7 @@ final class MainViewModel: ObservableObject {
         case .swiped(let id, let direction):
             decide(id, direction)
         case .undo:
-            undo()
+            await undo()
         case .cardSizeChanged(let size):
             cardPixelSize = size
             updatePrefetch()
@@ -56,12 +83,26 @@ final class MainViewModel: ObservableObject {
             await reload()
         case .doneClosed:
             state.done = nil
+        case .albumButtonTapped:
+            await openMenu()
+        case .menuDismissed:
+            state.menuOpen = false
+        case .albumSelected(let album):
+            await select(album)
+        case .soundToggled:
+            state.soundOn.toggle()
+        case .favoriteToggled:
+            await toggleFavorite()
+        case .hintFinished:
+            preferences.hintShown = true
+            state.hintPending = false
         }
     }
 
     // MARK: - Loading
 
     private var loadStarted = false
+    private var loaded = false
 
     private func load() async {
         // `.task` can run again while the first load is still awaiting.
@@ -73,29 +114,28 @@ final class MainViewModel: ObservableObject {
             state.phase = .failed
             return
         }
-        let collection = await library.collection(for: state.album)
-        self.collection = collection
-        queue = ReviewQueue(count: collection.count, idAt: collection.id(at:))
-        state.totalCount = collection.count
-        // Counted before any card is shown, so no swipe can happen against a stale snapshot.
-        state.decidedCount = await Self.decidedCount(in: collection, decisions: engine.decisions)
-        refresh()
+        loaded = true
+        state.hintPending = !preferences.hintShown
+        await reload()
         observeLibrary()
     }
 
-    /// Re-reads the album (after a deletion or any change in the library) and rebuilds the queue.
+    /// Reads the current album (first load, album switch, after a deletion or any change in the library)
+    /// and rebuilds the queue. The decided count is ready before any card is shown,
+    /// so no swipe can happen against a stale snapshot.
     private func reload() async {
-        guard self.collection != nil else { return }
+        guard loaded else { return }
         reloadGeneration += 1
         let generation = reloadGeneration
         let collection = await library.collection(for: state.album)
+        guard generation == reloadGeneration else { return } // a newer reload or album took over
         // Swipes may land while counting; count again until the snapshot is current.
         var decided: Int
         var revision: Int
         repeat {
             revision = engine.revision
             decided = await Self.decidedCount(in: collection, decisions: engine.decisions)
-            guard generation == reloadGeneration else { return } // a newer reload took over
+            guard generation == reloadGeneration else { return }
         } while revision != engine.revision
         self.collection = collection
         queue = ReviewQueue(count: collection.count, idAt: collection.id(at:))
@@ -137,21 +177,58 @@ final class MainViewModel: ObservableObject {
         refresh()
     }
 
-    private func undo() {
-        guard let entry = try? engine.undo() else { return }
-        queue?.rewind(to: index(of: entry.assetId, near: entry.index))
-        state.decidedCount = max(0, state.decidedCount - 1)
-        refresh()
+    private func undo() async {
+        guard collection != nil, let entry = try? engine.undo() else { return }
+        if let index = index(of: entry.assetId, near: entry.index) {
+            queue?.rewind(to: index)
+            state.decidedCount = max(0, state.decidedCount - 1)
+            refresh()
+        } else {
+            // Far away or in another album: rebuild the queue from the top and recount.
+            await reload()
+        }
     }
 
-    /// After a reload items may have shifted a little; look around the old index, else start over from the top.
-    private func index(of id: String, near index: Int) -> Int {
-        guard let collection else { return 0 }
+    /// After a reload items may have shifted a little; look around the old index.
+    private func index(of id: String, near index: Int) -> Int? {
+        guard let collection else { return nil }
         if index < collection.count, collection.id(at: index) == id { return index }
         let lower = max(0, index - Self.undoSearchRadius)
         let upper = min(collection.count, index + Self.undoSearchRadius + 1)
-        guard lower < upper else { return 0 }
-        return (lower..<upper).first { collection.id(at: $0) == id } ?? 0
+        guard lower < upper else { return nil }
+        return (lower..<upper).first { collection.id(at: $0) == id }
+    }
+
+    // MARK: - Albums
+
+    private func openMenu() async {
+        state.menuOpen = true
+        let albums = await library.albums(allTitle: allAlbum.title)
+        state.albums = albums
+    }
+
+    private func select(_ album: AlbumRef) async {
+        state.menuOpen = false
+        guard album != state.album else { return }
+        state.album = album
+        // Nothing from the old album may be swiped while the new one loads.
+        collection = nil
+        queue = nil
+        state.current = nil
+        state.next = nil
+        state.phase = .loading
+        await reload()
+    }
+
+    // MARK: - Favorites
+
+    /// Shown at once; put back if the system refuses.
+    private func toggleFavorite() async {
+        guard let favorites, let card = state.current else { return }
+        let value = !card.item.isFavorite
+        state.current?.item.isFavorite = value
+        let saved = await favorites.setFavorite(card.id, value)
+        if !saved, state.current?.id == card.id { state.current?.item.isFavorite = !value }
     }
 
     // MARK: - State
@@ -170,6 +247,7 @@ final class MainViewModel: ObservableObject {
         state.current = current
         state.next = upcoming.first.map { CardModel(item: collection.item(at: $0), index: $0) }
         state.pendingCount = engine.pendingCount
+        state.keptCount = engine.keptCount
         state.freedBytes = engine.totalFreedBytes
         state.canUndo = engine.canUndo
         state.phase = collection.count < 1 ? .empty : (currentIndex == nil ? .finished : .reviewing)
@@ -196,6 +274,10 @@ final class MainViewModel: ObservableObject {
 
     func image(for id: String, targetSize: CGSize) async -> UIImage? {
         await images.image(for: id, targetSize: targetSize)
+    }
+
+    func playerItem(for id: String) async -> AVPlayerItem? {
+        await videos.playerItem(for: id)
     }
 
     /// For tests: waits until the details request of the current card finishes.

@@ -5,11 +5,14 @@ import app.swipegallery.FakeCollection
 import app.swipegallery.FakeLibrary
 import app.swipegallery.FakePrefetcher
 import app.swipegallery.InMemoryDecisionStore
+import app.swipegallery.InMemoryPreferences
 import app.swipegallery.domain.DecisionStore
+import app.swipegallery.domain.model.AlbumRef
 import app.swipegallery.domain.model.Decision
 import app.swipegallery.domain.model.DecisionState
 import app.swipegallery.domain.model.DeletionSummary
 import app.swipegallery.domain.review.DecisionEngine
+import app.swipegallery.feature.main.components.HintFrame
 import app.swipegallery.feature.review.ReviewOutcome
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -40,10 +43,11 @@ class MainViewModelTest {
     private fun makeViewModel(
         count: Int = 6,
         store: DecisionStore = InMemoryDecisionStore(),
-        library: FakeLibrary = FakeLibrary(FakeCollection.of(count))
+        library: FakeLibrary = FakeLibrary(FakeCollection.of(count)),
+        preferences: InMemoryPreferences = InMemoryPreferences()
     ): Pair<MainViewModel, FakePrefetcher> {
         val prefetcher = FakePrefetcher()
-        val vm = MainViewModel(library, prefetcher, DecisionEngine(store), background = dispatcher)
+        val vm = MainViewModel(library, prefetcher, DecisionEngine(store), preferences, background = dispatcher)
         return vm to prefetcher
     }
 
@@ -199,4 +203,118 @@ class MainViewModelTest {
         assertEquals(2L, vm.state.value.current?.id)
         assertEquals(1, vm.state.value.decidedCount)
     }
+
+    // region Stage 4
+
+    @Test
+    fun albumMenuListsAlbumsAndSwitches() = runTest(dispatcher) {
+        val library = FakeLibrary(FakeCollection.of(6))
+        library.buckets["Trips"] = FakeCollection(longArrayOf(4, 5))
+        val (vm, _) = makeViewModel(library = library)
+        send(vm, MainAction.Appeared)
+
+        send(vm, MainAction.AlbumButtonTapped)
+        assertTrue(vm.state.value.menuOpen)
+        assertEquals(listOf(6, 2), vm.state.value.albums.map { it.count })
+
+        val trips = vm.state.value.albums[1].ref
+        send(vm, MainAction.AlbumSelected(trips))
+        val state = vm.state.value
+        assertFalse(state.menuOpen)
+        assertEquals(trips, state.album)
+        assertEquals(2, state.totalCount)
+        assertEquals(4L, state.current?.id)
+    }
+
+    @Test
+    fun undoOfCardFromAnotherAlbumRecounts() = runTest(dispatcher) {
+        val library = FakeLibrary(FakeCollection.of(6))
+        library.buckets["Trips"] = FakeCollection(longArrayOf(4, 5))
+        val (vm, _) = makeViewModel(library = library)
+        send(vm, MainAction.Appeared)
+        swipe(vm, SwipeDirection.Right)
+        send(vm, MainAction.AlbumSelected(AlbumRef.Bucket("Trips", "Trips")))
+        swipe(vm, SwipeDirection.Left)
+        assertEquals(1, vm.state.value.decidedCount)
+
+        send(vm, MainAction.Undo) // 4, in this album
+        assertEquals(4L, vm.state.value.current?.id)
+        assertEquals(0, vm.state.value.decidedCount)
+        send(vm, MainAction.Undo) // 0, not in this album
+        assertEquals(4L, vm.state.value.current?.id)
+        assertEquals(0, vm.state.value.decidedCount)
+        assertFalse(vm.state.value.canUndo)
+    }
+
+    @Test
+    fun sameAlbumOnlyClosesTheMenuAndEmptyAlbumIsEmpty() = runTest(dispatcher) {
+        val (vm, _) = makeViewModel()
+        send(vm, MainAction.Appeared)
+        swipe(vm, SwipeDirection.Right)
+        send(vm, MainAction.AlbumButtonTapped)
+        send(vm, MainAction.AlbumSelected(AlbumRef.All))
+        assertFalse(vm.state.value.menuOpen)
+        assertEquals(1L, vm.state.value.current?.id)
+
+        send(vm, MainAction.AlbumSelected(AlbumRef.Bucket("gone", "Gone")))
+        assertEquals(MainUiState.Phase.Empty, vm.state.value.phase)
+        assertNull(vm.state.value.current)
+    }
+
+    @Test
+    fun soundStaysOnForTheSession() = runTest(dispatcher) {
+        val (vm, _) = makeViewModel()
+        send(vm, MainAction.Appeared)
+        assertFalse(vm.state.value.soundOn)
+        send(vm, MainAction.SoundToggled)
+        swipe(vm, SwipeDirection.Right)
+        assertTrue(vm.state.value.soundOn)
+    }
+
+    @Test
+    fun hintPlaysOnceOnFirstLaunch() = runTest(dispatcher) {
+        val preferences = InMemoryPreferences(hintShown = false)
+        val (vm, _) = makeViewModel(preferences = preferences)
+        send(vm, MainAction.Appeared)
+        assertTrue(vm.state.value.hintPending)
+        send(vm, MainAction.HintFinished)
+        assertFalse(vm.state.value.hintPending)
+        assertTrue(preferences.hintShown)
+
+        val (again, _) = makeViewModel(preferences = preferences)
+        send(again, MainAction.Appeared)
+        assertFalse(again.state.value.hintPending)
+    }
+
+    @Test
+    fun allSortedCountsKeptItems() = runTest(dispatcher) {
+        val (vm, _) = makeViewModel(count = 3)
+        send(vm, MainAction.Appeared)
+        swipe(vm, SwipeDirection.Right)
+        swipe(vm, SwipeDirection.Left)
+        swipe(vm, SwipeDirection.Right)
+        assertEquals(MainUiState.Phase.Finished, vm.state.value.phase)
+        assertEquals(2, vm.state.value.keptCount)
+        assertEquals(1, vm.state.value.pendingCount)
+        send(vm, MainAction.Undo)
+        assertEquals(1, vm.state.value.keptCount)
+        assertEquals(MainUiState.Phase.Reviewing, vm.state.value.phase)
+    }
+
+    @Test
+    fun hintFrameFollowsTheKeyframes() {
+        val loop = 7f
+        assertEquals(0f, HintFrame.at(0f).cardOffset, 0.001f)
+        val keep = HintFrame.at(0.22f * loop)
+        assertEquals(110f, keep.cardOffset, 0.001f)
+        assertEquals(1f, keep.keepAmount, 0.001f)
+        assertEquals(0.98f, keep.behindScale, 0.001f)
+        val delete = HintFrame.at(0.46f * loop)
+        assertEquals(-110f, delete.cardOffset, 0.001f)
+        assertEquals(-100f, delete.fingerOffset, 0.001f)
+        assertEquals(1.3f, HintFrame.at(0.66f * loop).buttonScale, 0.001f)
+        assertEquals(110f, HintFrame.at(loop + 0.22f * loop).cardOffset, 0.01f)
+    }
+
+    // endregion
 }

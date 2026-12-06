@@ -35,6 +35,9 @@ object SgFixed {
     val UnselectedCardShade = Color(0x1F000000)
     val AlertScrim = Color(0x8C0A0814)
     val MenuScrim = Color(0x470A0814)
+    val HintFingerFill = Color(0x73FFFFFF)
+    val HintFingerBorder = Color(0xFFFFFFFF)
+    val HintFingerShadow = Color(0x40000000)
     val Confetti = listOf(Color(0xFFC6F432), Color(0xFFFF7A45), Color(0xFF22C55E), Color(0xFF2A62F0), Color(0xFFFFFFFF), Color(0xFFFFD23F))
 }
 
@@ -126,10 +129,13 @@ object SgSize {
     val GrabberHeight = 5.dp
     val SheetTopInset = 44.dp
     val HintFinger = 60.dp
+    val HintFingerShadowBlur = 7.dp
+    val HintFingerShadowY = 4.dp
     val TrackerHeight = 4.dp
     val AlertMaxWidth = 330.dp
     val Icon = 20.dp
     val IconLarge = 28.dp
+    val IconMedium = 24.dp
     val IconSmall = 18.dp
     val BadgeIcon = 40.dp
     val StickerWidth = 118.dp
@@ -196,6 +202,7 @@ object SgMotion {
     const val HintLoopSeconds = 7f
     const val HintSwipeOffset = 110f
     const val HintSwipeRotationDegrees = 9f
+    const val HintFingerTravel = 100f
     const val NextCardScaleIdle = 0.94f
     const val NextCardScaleSwiping = 0.98f
     const val ConfirmPulseScale = 1.3f

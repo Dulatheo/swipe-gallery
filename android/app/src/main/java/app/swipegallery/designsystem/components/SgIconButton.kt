@@ -45,9 +45,12 @@ fun SgIconButton(
     }
 }
 
-/** Round "sticker" badge used on state screens. */
+/**
+ * Round "sticker" badge used on state screens.
+ * [foreground] colors the icon and the border; `SgTheme.colors.ink` on the theme surface.
+ */
 @Composable
-fun SgBadgeCircle(icon: SgIcon, fill: Color, modifier: Modifier = Modifier) {
+fun SgBadgeCircle(icon: SgIcon, fill: Color, modifier: Modifier = Modifier, foreground: Color = SgAccent.OnAccent) {
     Box(
         modifier =
         modifier
@@ -56,7 +59,7 @@ fun SgBadgeCircle(icon: SgIcon, fill: Color, modifier: Modifier = Modifier) {
                 shape = CircleShape,
                 fill = fill,
                 border = SgBorder.CircleButton,
-                borderColor = SgAccent.OnAccent,
+                borderColor = foreground,
                 shadow = SgShadow.Circle,
                 shadowColor = SgTheme.colors.ink
             ),
@@ -65,7 +68,7 @@ fun SgBadgeCircle(icon: SgIcon, fill: Color, modifier: Modifier = Modifier) {
         Icon(
             painterResource(icon.res),
             contentDescription = null,
-            tint = SgAccent.OnAccent,
+            tint = foreground,
             modifier = Modifier.size(SgSize.BadgeIcon)
         )
     }

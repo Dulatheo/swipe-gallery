@@ -1,6 +1,7 @@
 package app.swipegallery.feature.main.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,11 +27,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -55,7 +60,7 @@ import app.swipegallery.feature.common.sizeText
 
 /** Album button and "freed" chip. */
 @Composable
-fun MainTopBar(albumTitle: String, freedBytes: Long) {
+fun MainTopBar(albumTitle: String, freedBytes: Long, onAlbumTap: () -> Unit, onAlbumBounds: (Rect) -> Unit) {
     val colors = SgTheme.colors
     val albumLabel = stringResource(R.string.a11y_pick_album, albumTitle)
     SgFontScaleCap {
@@ -64,10 +69,10 @@ fun MainTopBar(albumTitle: String, freedBytes: Long) {
                 Modifier
                     .weight(1f, fill = false)
                     .padding(end = SgSpacing.Medium)
-                    .semantics(mergeDescendants = true) {
-                        contentDescription = albumLabel
-                        role = Role.Button
-                    }
+                    .onGloballyPositioned { onAlbumBounds(it.boundsInRoot()) }
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClick = onAlbumTap)
+                    .semantics(mergeDescendants = true) { contentDescription = albumLabel }
             ) {
                 Text(
                     albumTitle,
@@ -127,7 +132,14 @@ fun MainProgress(decided: Int, total: Int, progress: Float) {
 
 /** Delete, confirm (with pending counter) and Keep. */
 @Composable
-fun MainBottomBar(pendingCount: Int, enabled: Boolean, onDelete: () -> Unit, onKeep: () -> Unit, onConfirm: () -> Unit) {
+fun MainBottomBar(
+    pendingCount: Int,
+    enabled: Boolean,
+    onDelete: () -> Unit,
+    onKeep: () -> Unit,
+    onConfirm: () -> Unit,
+    hint: HintFrame? = null
+) {
     Row(
         Modifier.padding(end = SgShadow.Medium.x),
         horizontalArrangement = Arrangement.spacedBy(SgSpacing.Gap),
@@ -141,7 +153,7 @@ fun MainBottomBar(pendingCount: Int, enabled: Boolean, onDelete: () -> Unit, onK
             SgIcon.ArrowLeft,
             enabled = enabled
         )
-        ConfirmButton(pendingCount, onConfirm)
+        ConfirmButton(pendingCount, onConfirm, hint)
         SgButton(
             stringResource(R.string.main_keep),
             SgButtonKind.Keep,
@@ -156,7 +168,7 @@ fun MainBottomBar(pendingCount: Int, enabled: Boolean, onDelete: () -> Unit, onK
 
 /** Round lime button that opens the review sheet; shows the number of marked items. */
 @Composable
-private fun ConfirmButton(count: Int, onClick: () -> Unit) {
+private fun ConfirmButton(count: Int, onClick: () -> Unit, hint: HintFrame?) {
     val colors = SgTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
@@ -167,7 +179,29 @@ private fun ConfirmButton(count: Int, onClick: () -> Unit) {
         } else {
             stringResource(R.string.a11y_confirm_deletion_empty)
         }
-    Box(Modifier.size(SgSize.ConfirmButton).offset(x = press, y = press)) {
+    Box(
+        Modifier
+            .size(SgSize.ConfirmButton)
+            .offset(x = press, y = press)
+            .graphicsLayer {
+                val scale = hint?.buttonScale ?: 1f
+                scaleX = scale
+                scaleY = scale
+            }
+    ) {
+        if (hint != null && hint.glowOpacity > 0f) {
+            // The hint's glow ring grows out of the button and fades.
+            Box(
+                Modifier
+                    .align(Alignment.Center)
+                    .requiredSize(SgSize.ConfirmButton + SgBorder.GlowRing * 2)
+                    .graphicsLayer {
+                        scaleX = hint.glowScale
+                        scaleY = hint.glowScale
+                        alpha = hint.glowOpacity
+                    }.border(SgBorder.GlowRing, colors.ringGlow, CircleShape)
+            )
+        }
         Box(
             Modifier
                 .matchParentSize()

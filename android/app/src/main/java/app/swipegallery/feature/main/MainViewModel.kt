@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.swipegallery.domain.ImagePrefetcher
 import app.swipegallery.domain.MediaCollection
 import app.swipegallery.domain.MediaLibrary
+import app.swipegallery.domain.Preferences
 import app.swipegallery.domain.model.AlbumRef
 import app.swipegallery.domain.model.DecisionState
 import app.swipegallery.domain.review.DecisionEngine
@@ -22,11 +23,12 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/** Main screen: the card queue, decisions, undo and progress. */
+/** Main screen: the card queue, decisions, undo, progress, albums and video sound. */
 class MainViewModel(
     private val library: MediaLibrary,
     private val prefetcher: ImagePrefetcher,
     private val engine: DecisionEngine,
+    private val preferences: Preferences,
     album: AlbumRef = AlbumRef.All,
     private val background: CoroutineDispatcher = Dispatchers.Default
 ) : ViewModel() {
@@ -70,37 +72,45 @@ class MainViewModel(
                 reload()
             }
             MainAction.DoneClosed -> _state.update { it.copy(done = null) }
+            MainAction.AlbumButtonTapped -> openMenu()
+            MainAction.MenuDismissed -> _state.update { it.copy(menuOpen = false) }
+            is MainAction.AlbumSelected -> select(action.album)
+            MainAction.SoundToggled -> _state.update { it.copy(soundOn = !it.soundOn) }
+            MainAction.HintFinished -> {
+                preferences.hintShown = true
+                _state.update { it.copy(hintPending = false) }
+            }
         }
     }
 
     // region Loading
 
+    private var loaded = false
+
     private suspend fun load() {
-        if (collection != null) return
-        val loaded = runCatching {
-            engine.load()
-            library.collection(_state.value.album)
-        }.getOrElse {
+        if (loaded) return
+        runCatching { engine.load() }.getOrElse {
             _state.update { it.copy(phase = MainUiState.Phase.Failed) }
             return
         }
-        collection = loaded
-        queue = ReviewQueue(loaded.count, loaded::idAt)
-        // Counted before any card is shown, so no swipe can happen against a stale snapshot.
-        val decided = decidedCount(loaded, engine.decisions)
-        _state.update { it.copy(totalCount = loaded.count, decidedCount = decided) }
-        refresh()
+        loaded = true
+        _state.update { it.copy(hintPending = !preferences.hintShown) }
+        reload()
+        if (collection == null) _state.update { it.copy(phase = MainUiState.Phase.Failed) }
         observeLibrary()
     }
 
-    /** Re-reads the album (after a deletion or any change in the library) and rebuilds the queue. */
+    /**
+     * Reads the current album (first load, album switch, after a deletion or any change in the library)
+     * and rebuilds the queue. Actions are serialized, so the decided count is current before any card is shown.
+     */
     private suspend fun reload() {
-        if (collection == null) return
-        val loaded = runCatching { library.collection(_state.value.album) }.getOrNull() ?: return
-        val decided = decidedCount(loaded, engine.decisions)
-        collection = loaded
-        queue = ReviewQueue(loaded.count, loaded::idAt)
-        _state.update { it.copy(totalCount = loaded.count, decidedCount = decided) }
+        if (!loaded) return
+        val loadedCollection = runCatching { library.collection(_state.value.album) }.getOrNull() ?: return
+        val decided = decidedCount(loadedCollection, engine.decisions)
+        collection = loadedCollection
+        queue = ReviewQueue(loadedCollection.count, loadedCollection::idAt)
+        _state.update { it.copy(totalCount = loadedCollection.count, decidedCount = decided) }
         refresh()
     }
 
@@ -132,19 +142,46 @@ class MainViewModel(
     }
 
     private suspend fun undo() {
+        if (collection == null) return
         val entry = runCatching { engine.undo() }.getOrNull() ?: return
-        queue?.rewind(indexOf(entry.assetId, near = entry.index))
-        _state.update { it.copy(decidedCount = maxOf(0, it.decidedCount - 1)) }
-        refresh()
+        val index = indexOf(entry.assetId, near = entry.index)
+        if (index != null) {
+            queue?.rewind(index)
+            _state.update { it.copy(decidedCount = maxOf(0, it.decidedCount - 1)) }
+            refresh()
+        } else {
+            // Far away or in another album: rebuild the queue from the top and recount.
+            reload()
+        }
     }
 
-    /** After a reload items may have shifted a little; look around the old index, else start over from the top. */
-    private fun indexOf(id: Long, near: Int): Int {
-        val collection = collection ?: return 0
+    /** After a reload items may have shifted a little; look around the old index. */
+    private fun indexOf(id: Long, near: Int): Int? {
+        val collection = collection ?: return null
         if (near < collection.count && collection.idAt(near) == id) return near
         val lower = maxOf(0, near - UNDO_SEARCH_RADIUS)
         val upper = minOf(collection.count, near + UNDO_SEARCH_RADIUS + 1)
-        return (lower until upper).firstOrNull { collection.idAt(it) == id } ?: 0
+        return (lower until upper).firstOrNull { collection.idAt(it) == id }
+    }
+
+    // endregion
+
+    // region Albums
+
+    private suspend fun openMenu() {
+        _state.update { it.copy(menuOpen = true) }
+        val albums = runCatching { library.albums() }.getOrNull() ?: return
+        _state.update { it.copy(albums = albums) }
+    }
+
+    private suspend fun select(album: AlbumRef) {
+        _state.update { it.copy(menuOpen = false) }
+        if (album == _state.value.album) return
+        // Nothing from the old album may be swiped while the new one loads.
+        collection = null
+        queue = null
+        _state.update { it.copy(album = album, current = null, next = null, phase = MainUiState.Phase.Loading) }
+        reload()
     }
 
     // endregion
@@ -163,6 +200,7 @@ class MainViewModel(
                 current = if (current?.id == previousId) it.current else current,
                 next = upcoming.firstOrNull()?.let { index -> CardModel(collection.itemAt(index), index) },
                 pendingCount = engine.pendingCount,
+                keptCount = engine.keptCount,
                 freedBytes = engine.totalFreedBytes,
                 canUndo = engine.canUndo,
                 phase = when {

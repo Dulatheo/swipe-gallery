@@ -4,16 +4,19 @@ import SwiftUI
 struct MainTopBar: View {
     let albumTitle: String
     let freedBytes: Int64
+    let onAlbumTap: () -> Void
 
     var body: some View {
         HStack(spacing: SGSpacing.medium) {
-            SGPill {
-                Text(albumTitle).sgFont(SGTextStyle.albumName).lineLimit(1)
-                SGIcon.chevronDown.image.resizable().frame(width: SGSize.iconSmall, height: SGSize.iconSmall)
+            Button(action: onAlbumTap) {
+                SGPill {
+                    Text(albumTitle).sgFont(SGTextStyle.albumName).lineLimit(1)
+                    SGIcon.chevronDown.image.resizable().frame(width: SGSize.iconSmall, height: SGSize.iconSmall)
+                }
             }
-            .accessibilityElement(children: .ignore)
+            .buttonStyle(SGPressStyle())
+            .anchorPreference(key: AlbumButtonAnchorKey.self, value: .bounds) { $0 }
             .accessibilityLabel(L10n.A11y.pickAlbum(album: albumTitle))
-            .accessibilityAddTraits(.isButton)
             Spacer(minLength: 0)
             SGPill(fill: SGColor.lime, borderColor: SGColor.onAccent) {
                 Text(Formatters.size(freedBytes)).sgFont(SGTextStyle.chipNumber).fixedSize()
@@ -54,6 +57,7 @@ struct MainProgress: View {
 struct MainBottomBar: View {
     let pendingCount: Int
     let enabled: Bool
+    var hint: HintFrame?
     let onDelete: () -> Void
     let onKeep: () -> Void
     let onConfirm: () -> Void
@@ -62,7 +66,7 @@ struct MainBottomBar: View {
         HStack(spacing: SGSpacing.gap) {
             SGButton(title: L10n.Main.delete, kind: .delete, icon: .arrowLeft, action: onDelete)
                 .disabled(!enabled)
-            ConfirmButton(count: pendingCount, action: onConfirm)
+            ConfirmButton(count: pendingCount, hint: hint, action: onConfirm)
             SGButton(title: L10n.Main.keep, kind: .keep, icon: .arrowRight, iconPlacement: .trailing, action: onKeep)
                 .disabled(!enabled)
         }
@@ -74,6 +78,8 @@ struct MainBottomBar: View {
 /// Round lime button that opens the review sheet; shows the number of marked items.
 struct ConfirmButton: View {
     let count: Int
+    /// The hint pulses the button and sends a glow ring out of it.
+    var hint: HintFrame?
     let action: () -> Void
 
     var body: some View {
@@ -91,12 +97,25 @@ struct ConfirmButton: View {
                     shadow: SGShadow.medium
                 )
                 .overlay(alignment: .topTrailing) { badge }
+                .background { glow }
+                .scaleEffect(hint?.buttonScale ?? 1)
         }
         .buttonStyle(SGPressStyle())
         .accessibilityLabel(hasPending ? L10n.A11y.confirmDeletion(n: Formatters.count(count)) : L10n.A11y.confirmDeletionEmpty)
     }
 
     private var hasPending: Bool { count >= 1 }
+
+    @ViewBuilder private var glow: some View {
+        if let hint, hint.glowOpacity > 0 {
+            Circle()
+                .strokeBorder(SGColor.ringGlow, lineWidth: SGBorder.glowRing)
+                .padding(-SGBorder.glowRing)
+                .scaleEffect(hint.glowScale)
+                .opacity(hint.glowOpacity)
+                .accessibilityHidden(true)
+        }
+    }
 
     @ViewBuilder private var badge: some View {
         if hasPending {

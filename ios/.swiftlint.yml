@@ -19,3 +19,6 @@ type_body_length:
   warning: 250
 identifier_name:
   excluded: [x, y, n, id, i]
+cyclomatic_complexity:
+  # `onAction` dispatchers are one flat switch over the actions.
+  ignores_case_statements: true

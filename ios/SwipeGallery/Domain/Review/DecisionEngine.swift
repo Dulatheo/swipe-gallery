@@ -35,6 +35,7 @@ final class DecisionEngine {
         guard !loaded else { return }
         decisions = all
         pendingCount = all.values.lazy.filter { $0 == .pendingDelete }.count
+        keptCount = all.values.lazy.filter { $0 == .keep }.count
         totalFreedBytes = freed
         loaded = true
     }
@@ -42,6 +43,8 @@ final class DecisionEngine {
     var pendingIds: [String] { decisions.filter { $0.value == .pendingDelete }.map(\.key) }
     /// Maintained incrementally so a swipe never scans all decisions.
     private(set) var pendingCount = 0
+    /// Items the user chose to keep, in all albums; maintained like `pendingCount`.
+    private(set) var keptCount = 0
     var canUndo: Bool { !undoStack.isEmpty }
 
     func isDecided(_ assetId: String) -> Bool { decisions[assetId] != nil }
@@ -92,5 +95,7 @@ final class DecisionEngine {
         decisions[assetId] = state
         if old == .pendingDelete { pendingCount -= 1 }
         if state == .pendingDelete { pendingCount += 1 }
+        if old == .keep { keptCount -= 1 }
+        if state == .keep { keptCount += 1 }
     }
 }
