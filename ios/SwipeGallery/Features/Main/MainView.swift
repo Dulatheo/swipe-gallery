@@ -3,13 +3,36 @@ import SwiftUI
 /// Main swipe screen.
 struct MainView: View {
     @ObservedObject var viewModel: MainViewModel
+    let makeReview: @MainActor (@escaping (ReviewOutcome) -> Void) -> ReviewViewModel
     @State private var command: SwipeDirection?
     @State private var dragProgress: CGFloat = 0
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var state: MainUiState { viewModel.state }
 
     var body: some View {
+        ZStack {
+            content
+                .accessibilityHidden(state.reviewVisible || state.done != nil)
+            if state.reviewVisible {
+                ReviewBackdrop().transition(.opacity)
+                ReviewRoute { makeReview { outcome in send(.reviewFinished(outcome)) } }
+                    .transition(.move(edge: .bottom))
+                    .zIndex(1)
+            }
+            if let summary = state.done {
+                DoneView(summary: summary, note: L10n.Done.noteIos) { send(.doneClosed) }
+                    .transition(.opacity)
+                    .zIndex(2)
+            }
+        }
+        .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.9), value: state.reviewVisible)
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: state.done)
+        .task { await viewModel.onAction(.appeared) }
+    }
+
+    private var content: some View {
         SGScreen {
             VStack(spacing: SGSpacing.gap) {
                 MainTopBar(albumTitle: state.album.title, freedBytes: state.freedBytes)
@@ -23,12 +46,11 @@ struct MainView: View {
                     enabled: state.current != nil,
                     onDelete: { command = .left },
                     onKeep: { command = .right },
-                    onConfirm: {}
+                    onConfirm: { send(.confirmTapped) }
                 )
             }
             .padding(.top, SGSpacing.gap)
         }
-        .task { await viewModel.onAction(.appeared) }
     }
 
     @ViewBuilder private var cardArea: some View {

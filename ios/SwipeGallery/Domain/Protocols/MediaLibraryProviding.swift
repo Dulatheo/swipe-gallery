@@ -21,6 +21,13 @@ protocol MediaCollection: Sendable {
 protocol MediaLibraryProviding: Sendable {
     func collection(for album: AlbumRef) async -> MediaCollection
     func details(for id: String) async -> MediaDetails?
+    /// The items that still exist, newest first. Missing ids are left out.
+    func items(for ids: [String]) async -> [MediaItem]
+    /// File size of each existing item, in bytes.
+    func sizes(of ids: [String]) async -> [String: Int64]
+    /// Fires whenever the library changes (added, edited or deleted items, or access changes).
+    /// Each call returns a new stream; it stops observing when the consumer cancels.
+    func changes() -> AsyncStream<Void>
 }
 
 /// Loads card images and keeps a small window of upcoming ones warm.

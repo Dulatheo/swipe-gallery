@@ -12,9 +12,12 @@ final class PhotoMediaCollection: MediaCollection, @unchecked Sendable {
 
     func id(at index: Int) -> String { fetchResult.object(at: index).localIdentifier }
 
-    func item(at index: Int) -> MediaItem {
-        let asset = fetchResult.object(at: index)
-        return MediaItem(
+    func item(at index: Int) -> MediaItem { MediaItem(asset: fetchResult.object(at: index)) }
+}
+
+extension MediaItem {
+    init(asset: PHAsset) {
+        self.init(
             id: asset.localIdentifier,
             kind: asset.mediaType == .video ? .video : .photo,
             createdAt: asset.creationDate,
@@ -54,6 +57,33 @@ struct PhotoMediaLibrary: MediaLibraryProviding {
         return MediaDetails(format: format, fileSize: Self.fileSize(of: resources))
     }
 
+    func items(for ids: [String]) async -> [MediaItem] {
+        guard !ids.isEmpty else { return [] }
+        let fetched = PHAsset.fetchAssets(withLocalIdentifiers: ids, options: Self.fetchOptions())
+        var items: [MediaItem] = []
+        items.reserveCapacity(fetched.count)
+        fetched.enumerateObjects { asset, _, _ in items.append(MediaItem(asset: asset)) }
+        return items
+    }
+
+    func sizes(of ids: [String]) async -> [String: Int64] {
+        guard !ids.isEmpty else { return [:] }
+        let fetched = PHAsset.fetchAssets(withLocalIdentifiers: ids, options: nil)
+        var sizes: [String: Int64] = [:]
+        fetched.enumerateObjects { asset, _, _ in
+            sizes[asset.localIdentifier] = Self.fileSize(of: PHAssetResource.assetResources(for: asset))
+        }
+        return sizes
+    }
+
+    func changes() -> AsyncStream<Void> {
+        AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
+            let observer = LibraryChangeObserver { continuation.yield() }
+            PHPhotoLibrary.shared().register(observer)
+            continuation.onTermination = { _ in PHPhotoLibrary.shared().unregisterChangeObserver(observer) }
+        }
+    }
+
     /// Sum of the asset's resources (original photo/video plus paired Live Photo video).
     static func fileSize(of resources: [PHAssetResource]) -> Int64 {
         resources
@@ -61,4 +91,15 @@ struct PhotoMediaLibrary: MediaLibraryProviding {
             .compactMap { ($0.value(forKey: "fileSize") as? NSNumber)?.int64Value }
             .reduce(0, +)
     }
+}
+
+/// Bridges `PHPhotoLibraryChangeObserver` (called on a background queue) to a closure.
+private final class LibraryChangeObserver: NSObject, PHPhotoLibraryChangeObserver, Sendable {
+    private let onChange: @Sendable () -> Void
+
+    init(onChange: @escaping @Sendable () -> Void) {
+        self.onChange = onChange
+    }
+
+    func photoLibraryDidChange(_ changeInstance: PHChange) { onChange() }
 }

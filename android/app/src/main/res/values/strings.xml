@@ -20,6 +20,8 @@
     <string name="review_keep_selected">Keep (%1$s)</string>
     <string name="review_footer_default">Your phone will ask you to confirm the deletion</string>
     <string name="review_footer_selecting">Kept items go back to sorting; your phone confirms deletion separately</string>
+    <string name="review_summary_single">%1$s · frees %2$s</string>
+    <string name="review_delete_failed">Couldn’t delete. Please try again.</string>
     <string name="keep_alert_title">Keep all %1$s\?</string>
     <string name="keep_alert_body">All the photos and videos you were going to delete will stay in your gallery. They go back to sorting so you can decide again.</string>
     <string name="keep_alert_confirm">Yes, keep all</string>
@@ -33,6 +35,7 @@
     <string name="done_cta">Keep sorting</string>
     <string name="done_note_android_trash">Deleted items stay in the gallery trash for 30 days. Empty the trash to free the space right away.</string>
     <string name="done_note_android_permanent">The files were permanently deleted from your phone.</string>
+    <string name="done_deleted_single">deleted: %1$s</string>
     <string name="a11y_pick_album">Choose album: %1$s</string>
     <string name="a11y_close_menu">Close menu</string>
     <string name="a11y_photo_undo">Photo from %1$s. Tap to undo the last decision</string>
@@ -49,6 +52,8 @@
     <string name="a11y_item_not_selected">%1$s, not selected</string>
     <string name="a11y_delete_action">Delete</string>
     <string name="a11y_keep_action">Keep</string>
+    <string name="a11y_grid_photo">Photo from %1$s</string>
+    <string name="a11y_grid_video">Video, %1$s</string>
     <plurals name="count_photos">
         <item quantity="one">%1$d photo</item>
         <item quantity="other">%1$d photos</item>

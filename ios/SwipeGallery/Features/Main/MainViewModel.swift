@@ -10,10 +10,14 @@ final class MainViewModel: ObservableObject {
         case swiped(id: String, SwipeDirection)
         case undo
         case cardSizeChanged(CGSize)
+        case confirmTapped
+        case reviewFinished(ReviewOutcome)
+        case doneClosed
     }
 
     /// How many upcoming cards are kept warm.
     static let prefetchCount = 3
+    static let undoSearchRadius = 64
 
     @Published private(set) var state: MainUiState
 
@@ -24,6 +28,7 @@ final class MainViewModel: ObservableObject {
     private var queue: ReviewQueue?
     private var cardPixelSize: CGSize = .zero
     private var detailsTask: Task<Void, Never>?
+    private var changesTask: Task<Void, Never>?
 
     init(library: MediaLibraryProviding, images: ImageProviding, engine: DecisionEngine, album: AlbumRef) {
         self.library = library
@@ -43,6 +48,14 @@ final class MainViewModel: ObservableObject {
         case .cardSizeChanged(let size):
             cardPixelSize = size
             updatePrefetch()
+        case .confirmTapped:
+            if state.pendingCount > 0 { state.reviewVisible = true }
+        case .reviewFinished(let outcome):
+            state.reviewVisible = false
+            if case .deleted(let summary) = outcome { state.done = summary }
+            await reload()
+        case .doneClosed:
+            state.done = nil
         }
     }
 
@@ -67,6 +80,28 @@ final class MainViewModel: ObservableObject {
         // Counted before any card is shown, so no swipe can happen against a stale snapshot.
         state.decidedCount = await Self.decidedCount(in: collection, decisions: engine.decisions)
         refresh()
+        observeLibrary()
+    }
+
+    /// Re-reads the album (after a deletion or any change in the library) and rebuilds the queue.
+    private func reload() async {
+        guard self.collection != nil else { return }
+        let collection = await library.collection(for: state.album)
+        let decided = await Self.decidedCount(in: collection, decisions: engine.decisions)
+        self.collection = collection
+        queue = ReviewQueue(count: collection.count, idAt: collection.id(at:))
+        state.totalCount = collection.count
+        state.decidedCount = decided
+        refresh()
+    }
+
+    private func observeLibrary() {
+        changesTask = Task { [weak self, library] in
+            for await _ in library.changes() {
+                guard let self else { return }
+                await self.reload()
+            }
+        }
     }
 
     /// One pass over identifiers only, off the main thread; done once per album.
@@ -93,9 +128,19 @@ final class MainViewModel: ObservableObject {
 
     private func undo() {
         guard let entry = try? engine.undo() else { return }
-        queue?.rewind(to: entry.index)
+        queue?.rewind(to: index(of: entry.assetId, near: entry.index))
         state.decidedCount = max(0, state.decidedCount - 1)
         refresh()
+    }
+
+    /// After a reload items may have shifted a little; look around the old index, else start over from the top.
+    private func index(of id: String, near index: Int) -> Int {
+        guard let collection else { return 0 }
+        if index < collection.count, collection.id(at: index) == id { return index }
+        let lower = max(0, index - Self.undoSearchRadius)
+        let upper = min(collection.count, index + Self.undoSearchRadius + 1)
+        guard lower < upper else { return 0 }
+        return (lower..<upper).first { collection.id(at: $0) == id } ?? 0
     }
 
     // MARK: - State
@@ -108,7 +153,10 @@ final class MainViewModel: ObservableObject {
         self.queue = queue
 
         let previousId = state.current?.id
-        state.current = currentIndex.map { CardModel(item: collection.item(at: $0), index: $0) }
+        var current = currentIndex.map { CardModel(item: collection.item(at: $0), index: $0) }
+        // Same card (e.g. after a reload): keep its loaded details.
+        if current?.id == previousId { current?.details = state.current?.details }
+        state.current = current
         state.next = upcoming.first.map { CardModel(item: collection.item(at: $0), index: $0) }
         state.pendingCount = engine.pendingCount
         state.freedBytes = engine.totalFreedBytes

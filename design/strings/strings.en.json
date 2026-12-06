@@ -27,7 +27,9 @@
     "keepAll": "Keep",
     "keepSelected": "Keep ({n})",
     "footerDefault": "Your phone will ask you to confirm the deletion",
-    "footerSelecting": "Kept items go back to sorting; your phone confirms deletion separately"
+    "footerSelecting": "Kept items go back to sorting; your phone confirms deletion separately",
+    "summarySingle": "{items} · frees {size}",
+    "deleteFailed": "Couldn’t delete. Please try again."
   },
   "keepAlert": {
     "title": "Keep all {n}?",
@@ -44,7 +46,8 @@
     "noteIos": "Deleted items stay in Recently Deleted for 30 days. Empty that album to free the space right away.",
     "cta": "Keep sorting",
     "noteAndroidTrash": "Deleted items stay in the gallery trash for 30 days. Empty the trash to free the space right away.",
-    "noteAndroidPermanent": "The files were permanently deleted from your phone."
+    "noteAndroidPermanent": "The files were permanently deleted from your phone.",
+    "deletedSingle": "deleted: {items}"
   },
   "a11y": {
     "pickAlbum": "Choose album: {album}",
@@ -62,7 +65,9 @@
     "itemSelected": "{title}, selected",
     "itemNotSelected": "{title}, not selected",
     "deleteAction": "Delete",
-    "keepAction": "Keep"
+    "keepAction": "Keep",
+    "gridPhoto": "Photo from {date}",
+    "gridVideo": "Video, {duration}"
   },
   "count": {
     "photos": {
