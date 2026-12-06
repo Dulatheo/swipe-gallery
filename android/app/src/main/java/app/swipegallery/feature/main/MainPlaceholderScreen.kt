@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import app.swipegallery.R
 import app.swipegallery.designsystem.SgTheme
 import app.swipegallery.designsystem.components.SgButton
@@ -27,6 +26,7 @@ import app.swipegallery.designsystem.generated.SgBorder
 import app.swipegallery.designsystem.generated.SgIcon
 import app.swipegallery.designsystem.generated.SgRadius
 import app.swipegallery.designsystem.generated.SgShadow
+import app.swipegallery.designsystem.generated.SgSize
 import app.swipegallery.designsystem.generated.SgSpacing
 import app.swipegallery.designsystem.generated.SgTextStyle
 import app.swipegallery.designsystem.sgSurface
@@ -40,7 +40,7 @@ fun MainPlaceholderScreen() {
         Row(Modifier.fillMaxWidth().padding(top = SgSpacing.Gap)) {
             SgPill {
                 Text(stringResource(R.string.album_all), style = SgTextStyle.AlbumName.toTextStyle(), color = colors.text)
-                Icon(painterResource(SgIcon.ChevronDown.res), null, tint = colors.text, modifier = Modifier.size(18.dp))
+                Icon(painterResource(SgIcon.ChevronDown.res), null, tint = colors.text, modifier = Modifier.size(SgSize.IconSmall))
             }
             Spacer(Modifier.weight(1f))
             SgPill(fill = SgAccent.Lime, borderColor = SgAccent.OnAccent) {

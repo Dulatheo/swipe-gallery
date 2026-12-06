@@ -68,6 +68,7 @@ enum SGRadius {
     static let statCard: CGFloat = 16
     static let grabber: CGFloat = 3
     static let tracker: CGFloat = 2
+    static let stickerTag: CGFloat = 8
 }
 
 /// Fixed sizes, pt.
@@ -97,6 +98,17 @@ enum SGSize {
     static let alertMaxWidth: CGFloat = 330
     static let icon: CGFloat = 20
     static let iconLarge: CGFloat = 28
+    static let iconSmall: CGFloat = 18
+    static let badgeIcon: CGFloat = 40
+    static let stickerWidth: CGFloat = 118
+    static let stickerHeight: CGFloat = 140
+    static let stickerStackHeight: CGFloat = 170
+    static let stickerTag: CGFloat = 30
+    static let stickerTagIcon: CGFloat = 16
+    static let stickerLineLong: CGFloat = 72
+    static let stickerLineShort: CGFloat = 48
+    static let stickerOffsetBack: CGFloat = 18
+    static let stickerOffsetFront: CGFloat = 14
 }
 
 /// Spacing, pt.
@@ -159,4 +171,6 @@ enum SGMotion {
     static let donePopSeconds: CGFloat = 0.6
     static let doneRaysRotationSeconds: CGFloat = 14
     static let disabledOpacity: CGFloat = 0.45
+    static let stickerRotationBack: CGFloat = -8
+    static let stickerRotationFront: CGFloat = 6
 }

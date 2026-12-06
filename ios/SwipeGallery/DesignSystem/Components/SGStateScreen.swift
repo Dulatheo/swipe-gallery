@@ -21,26 +21,36 @@ struct SGStateScreen<Badge: View, Extra: View>: View {
     var body: some View {
         SGScreen {
             VStack(spacing: SGSpacing.gap) {
-                Spacer(minLength: SGSpacing.gap)
-                badge
-                VStack(spacing: SGSpacing.small) {
-                    Text(title)
-                        .sgFont(SGTextStyle.title)
-                        .multilineTextAlignment(.center)
-                        .accessibilityAddTraits(.isHeader)
-                    if let message {
-                        Text(message)
-                            .sgFont(SGTextStyle.body)
-                            .foregroundStyle(SGColor.textSecondary)
-                            .multilineTextAlignment(.center)
+                // Scrolls at large Dynamic Type sizes; the actions stay pinned at the bottom.
+                GeometryReader { proxy in
+                    ScrollView {
+                        content.frame(minHeight: proxy.size.height)
                     }
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                extra
-                Spacer(minLength: SGSpacing.gap)
                 buttons
             }
         }
+    }
+
+    private var content: some View {
+        VStack(spacing: SGSpacing.gap) {
+            badge
+            VStack(spacing: SGSpacing.small) {
+                Text(title)
+                    .sgFont(SGTextStyle.title)
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                if let message {
+                    Text(message)
+                        .sgFont(SGTextStyle.body)
+                        .foregroundStyle(SGColor.textSecondary)
+                        .multilineTextAlignment(.center)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            extra
+        }
+        .padding(.vertical, SGSpacing.gap)
     }
 
     private var buttons: some View {
@@ -67,7 +77,7 @@ struct SGBadgeCircle: View {
     var body: some View {
         icon.image
             .resizable()
-            .frame(width: SGSize.iconLarge * 1.4, height: SGSize.iconLarge * 1.4)
+            .frame(width: SGSize.badgeIcon, height: SGSize.badgeIcon)
             .foregroundStyle(SGColor.onAccent)
             .frame(width: SGSize.doneCircle, height: SGSize.doneCircle)
             .sgSurface(

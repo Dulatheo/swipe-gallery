@@ -57,10 +57,10 @@ private struct OnboardingPoint: View {
 private struct OnboardingIllustration: View {
     var body: some View {
         ZStack {
-            card.rotationEffect(.degrees(-8)).offset(x: -18)
-            card.rotationEffect(.degrees(6)).offset(x: 14)
+            card.rotationEffect(.degrees(SGMotion.stickerRotationBack)).offset(x: -SGSize.stickerOffsetBack)
+            card.rotationEffect(.degrees(SGMotion.stickerRotationFront)).offset(x: SGSize.stickerOffsetFront)
         }
-        .frame(height: 170)
+        .frame(height: SGSize.stickerStackHeight)
         .accessibilityHidden(true)
     }
 
@@ -71,11 +71,11 @@ private struct OnboardingIllustration: View {
                 tag(icon: .arrowRight, fill: SGColor.keep)
             }
             Spacer()
-            Capsule().fill(SGColor.ink).frame(width: 72, height: SGBorder.circleButton)
-            Capsule().fill(SGColor.ink).frame(width: 48, height: SGBorder.circleButton)
+            Capsule().fill(SGColor.ink).frame(width: SGSize.stickerLineLong, height: SGBorder.circleButton)
+            Capsule().fill(SGColor.ink).frame(width: SGSize.stickerLineShort, height: SGBorder.circleButton)
         }
         .padding(SGSpacing.gap)
-        .frame(width: 118, height: 140, alignment: .topLeading)
+        .frame(width: SGSize.stickerWidth, height: SGSize.stickerHeight, alignment: .topLeading)
         .sgSurface(
             RoundedRectangle(cornerRadius: SGRadius.infoPanel, style: .continuous),
             fill: SGColor.surface,
@@ -87,11 +87,11 @@ private struct OnboardingIllustration: View {
     private func tag(icon: SGIcon, fill: Color) -> some View {
         icon.image
             .resizable()
-            .frame(width: 16, height: 16)
+            .frame(width: SGSize.stickerTagIcon, height: SGSize.stickerTagIcon)
             .foregroundStyle(SGColor.onAccent)
-            .frame(width: 30, height: 30)
+            .frame(width: SGSize.stickerTag, height: SGSize.stickerTag)
             .sgSurface(
-                RoundedRectangle(cornerRadius: SGRadius.progress + 3, style: .continuous),
+                RoundedRectangle(cornerRadius: SGRadius.stickerTag, style: .continuous),
                 fill: fill,
                 border: SGBorder.chip,
                 borderColor: SGColor.onAccent

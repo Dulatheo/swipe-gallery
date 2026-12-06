@@ -101,6 +101,7 @@ object SgRadius {
     val StatCard = 16.dp
     val Grabber = 3.dp
     val Tracker = 2.dp
+    val StickerTag = 8.dp
 }
 
 object SgSize {
@@ -129,6 +130,17 @@ object SgSize {
     val AlertMaxWidth = 330.dp
     val Icon = 20.dp
     val IconLarge = 28.dp
+    val IconSmall = 18.dp
+    val BadgeIcon = 40.dp
+    val StickerWidth = 118.dp
+    val StickerHeight = 140.dp
+    val StickerStackHeight = 170.dp
+    val StickerTag = 30.dp
+    val StickerTagIcon = 16.dp
+    val StickerLineLong = 72.dp
+    val StickerLineShort = 48.dp
+    val StickerOffsetBack = 18.dp
+    val StickerOffsetFront = 14.dp
 }
 
 object SgSpacing {
@@ -188,4 +200,6 @@ object SgMotion {
     const val DonePopSeconds = 0.6f
     const val DoneRaysRotationSeconds = 14f
     const val DisabledOpacity = 0.45f
+    const val StickerRotationBack = -8f
+    const val StickerRotationFront = 6f
 }

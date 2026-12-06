@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -32,6 +31,7 @@ import app.swipegallery.designsystem.components.SgStateScreen
 import app.swipegallery.designsystem.generated.SgAccent
 import app.swipegallery.designsystem.generated.SgBorder
 import app.swipegallery.designsystem.generated.SgIcon
+import app.swipegallery.designsystem.generated.SgMotion
 import app.swipegallery.designsystem.generated.SgRadius
 import app.swipegallery.designsystem.generated.SgShadow
 import app.swipegallery.designsystem.generated.SgSize
@@ -91,11 +91,11 @@ private fun OnboardingPoint(icon: SgIcon, accent: Color?, text: String) {
 @Composable
 private fun OnboardingIllustration() {
     Box(
-        modifier = Modifier.height(ILLUSTRATION_HEIGHT.dp).fillMaxWidth().clearAndSetSemantics {},
+        modifier = Modifier.height(SgSize.StickerStackHeight).fillMaxWidth().clearAndSetSemantics {},
         contentAlignment = Alignment.Center
     ) {
-        StickerCard(Modifier.offset(x = (-18).dp).rotate(-8f))
-        StickerCard(Modifier.offset(x = 14.dp).rotate(6f))
+        StickerCard(Modifier.offset(x = -SgSize.StickerOffsetBack).rotate(SgMotion.StickerRotationBack))
+        StickerCard(Modifier.offset(x = SgSize.StickerOffsetFront).rotate(SgMotion.StickerRotationFront))
     }
 }
 
@@ -105,7 +105,7 @@ private fun StickerCard(modifier: Modifier) {
     Column(
         modifier =
         modifier
-            .size(width = 118.dp, height = 140.dp)
+            .size(width = SgSize.StickerWidth, height = SgSize.StickerHeight)
             .sgSurface(RoundedCornerShape(SgRadius.InfoPanel), colors.surface, SgBorder.Card, colors.ink, SgShadow.Large)
             .padding(SgSpacing.Gap)
     ) {
@@ -114,9 +114,9 @@ private fun StickerCard(modifier: Modifier) {
             Tag(SgIcon.ArrowRight, SgAccent.Keep)
         }
         Spacer(Modifier.weight(1f))
-        Box(Modifier.size(72.dp, SgBorder.CircleButton).sgSurface(CircleShape, colors.ink, 0.dp, colors.ink))
+        Box(Modifier.size(SgSize.StickerLineLong, SgBorder.CircleButton).sgSurface(CircleShape, colors.ink, 0.dp, colors.ink))
         Spacer(Modifier.height(SgSpacing.Medium))
-        Box(Modifier.size(48.dp, SgBorder.CircleButton).sgSurface(CircleShape, colors.ink, 0.dp, colors.ink))
+        Box(Modifier.size(SgSize.StickerLineShort, SgBorder.CircleButton).sgSurface(CircleShape, colors.ink, 0.dp, colors.ink))
     }
 }
 
@@ -125,12 +125,15 @@ private fun Tag(icon: SgIcon, fill: Color) {
     Box(
         modifier =
         Modifier
-            .size(30.dp)
-            .sgSurface(RoundedCornerShape(SgRadius.Progress + 3.dp), fill, SgBorder.Chip, SgAccent.OnAccent),
+            .size(SgSize.StickerTag)
+            .sgSurface(RoundedCornerShape(SgRadius.StickerTag), fill, SgBorder.Chip, SgAccent.OnAccent),
         contentAlignment = Alignment.Center
     ) {
-        Icon(painterResource(icon.res), contentDescription = null, tint = SgAccent.OnAccent, modifier = Modifier.width(16.dp))
+        Icon(
+            painterResource(icon.res),
+            contentDescription = null,
+            tint = SgAccent.OnAccent,
+            modifier = Modifier.size(SgSize.StickerTagIcon)
+        )
     }
 }
-
-private const val ILLUSTRATION_HEIGHT = 170

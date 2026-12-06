@@ -197,7 +197,8 @@
       "bigCard": 22,
       "statCard": 16,
       "grabber": 3,
-      "tracker": 2
+      "tracker": 2,
+      "stickerTag": 8
     },
     "size": {
       "touchMin": 44,
@@ -224,7 +225,18 @@
       "trackerHeight": 4,
       "alertMaxWidth": 330,
       "icon": 20,
-      "iconLarge": 28
+      "iconLarge": 28,
+      "iconSmall": 18,
+      "badgeIcon": 40,
+      "stickerWidth": 118,
+      "stickerHeight": 140,
+      "stickerStackHeight": 170,
+      "stickerTag": 30,
+      "stickerTagIcon": 16,
+      "stickerLineLong": 72,
+      "stickerLineShort": 48,
+      "stickerOffsetBack": 18,
+      "stickerOffsetFront": 14
     },
     "spacing": {
       "screenSide": 18,
@@ -268,6 +280,8 @@
     "swipeMaxRotationDegrees": 12,
     "donePopSeconds": 0.6,
     "doneRaysRotationSeconds": 14,
-    "disabledOpacity": 0.45
+    "disabledOpacity": 0.45,
+    "stickerRotationBack": -8,
+    "stickerRotationFront": 6
   }
 }

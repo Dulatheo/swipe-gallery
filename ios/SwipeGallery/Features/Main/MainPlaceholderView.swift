@@ -9,7 +9,7 @@ struct MainPlaceholderView: View {
                 HStack {
                     SGPill {
                         Text(L10n.Album.all).sgFont(SGTextStyle.albumName).lineLimit(1)
-                        SGIcon.chevronDown.image.resizable().frame(width: 18, height: 18)
+                        SGIcon.chevronDown.image.resizable().frame(width: SGSize.iconSmall, height: SGSize.iconSmall)
                     }
                     Spacer()
                     SGPill(fill: SGColor.lime, borderColor: SGColor.onAccent) {

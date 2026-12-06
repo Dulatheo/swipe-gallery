@@ -35,7 +35,8 @@ class MediaPermissionProvider(
         val full =
             when {
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
-                    granted(Manifest.permission.READ_MEDIA_IMAGES) && granted(Manifest.permission.READ_MEDIA_VIDEO)
+                    // The user may grant only photos or only videos: sorting works with what is readable.
+                    granted(Manifest.permission.READ_MEDIA_IMAGES) || granted(Manifest.permission.READ_MEDIA_VIDEO)
                 else -> granted(Manifest.permission.READ_EXTERNAL_STORAGE)
             }
         val partial =

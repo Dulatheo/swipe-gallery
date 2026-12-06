@@ -66,9 +66,7 @@ fun SgBadgeCircle(icon: SgIcon, fill: Color, modifier: Modifier = Modifier) {
             painterResource(icon.res),
             contentDescription = null,
             tint = SgAccent.OnAccent,
-            modifier = Modifier.size(SgSize.IconLarge * BADGE_ICON_SCALE)
+            modifier = Modifier.size(SgSize.BadgeIcon)
         )
     }
 }
-
-private const val BADGE_ICON_SCALE = 1.4f

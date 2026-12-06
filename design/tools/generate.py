@@ -283,8 +283,15 @@ def arg_order(key: str, tables: dict[str, OrderedDict]) -> list[str]:
 
 
 def to_format(text: str, order: list[str], spec: str) -> str:
+    """Positional format string. Literal % is escaped only when the string will be formatted."""
+    if not order:
+        return text
     text = text.replace("%", "%%")
     return PLACEHOLDER.sub(lambda m: f"%{order.index(m.group(1)) + 1}${spec}", text)
+
+
+def plural_format(text: str, spec: str) -> str:
+    return PLACEHOLDER.sub(f"%1${spec}", text.replace("%", "%%"))
 
 
 def gen_xcstrings(tables: dict[str, OrderedDict]) -> str:
@@ -295,7 +302,7 @@ def gen_xcstrings(tables: dict[str, OrderedDict]) -> str:
             value = tables[lang][key]
             if isinstance(value, dict):
                 variations = OrderedDict(
-                    (form, {"stringUnit": {"state": "translated", "value": PLACEHOLDER.sub("%lld", text)}})
+                    (form, {"stringUnit": {"state": "translated", "value": plural_format(text, "lld")}})
                     for form, text in value.items()
                 )
                 locs[lang] = {"variations": {"plural": variations}}
@@ -363,6 +370,7 @@ def android_name(key: str) -> str:
 
 
 def android_escape(text: str) -> str:
+    text = text.replace("\\", "\\\\").replace("\n", "\\n")
     text = xml_escape(text)
     return text.replace("'", "\\'").replace('"', '\\"').replace("@", "\\@").replace("?", "\\?")
 
@@ -374,7 +382,7 @@ def gen_strings_xml(tables: dict[str, OrderedDict], lang: str) -> str:
         if isinstance(value, dict):
             out.append(f'    <plurals name="{name}">')
             for form, text in value.items():
-                fmt = android_escape(PLACEHOLDER.sub("%1$d", text.replace("%", "%%")))
+                fmt = android_escape(plural_format(text, "d"))
                 out.append(f'        <item quantity="{form}">{fmt}</item>')
             out.append("    </plurals>")
         else:

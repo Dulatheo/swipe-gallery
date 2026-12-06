@@ -826,13 +826,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld photo"
+                  "value": "%1$lld photo"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld photos"
+                  "value": "%1$lld photos"
                 }
               }
             }
@@ -844,25 +844,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld фото"
+                  "value": "%1$lld фото"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld фото"
+                  "value": "%1$lld фото"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld фото"
+                  "value": "%1$lld фото"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld фото"
+                  "value": "%1$lld фото"
                 }
               }
             }
@@ -879,13 +879,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld video"
+                  "value": "%1$lld video"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld videos"
+                  "value": "%1$lld videos"
                 }
               }
             }
@@ -897,25 +897,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld видео"
+                  "value": "%1$lld видео"
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld видео"
+                  "value": "%1$lld видео"
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld видео"
+                  "value": "%1$lld видео"
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld видео"
+                  "value": "%1$lld видео"
                 }
               }
             }
