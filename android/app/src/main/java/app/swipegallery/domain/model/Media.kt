@@ -17,6 +17,12 @@ data class MediaDetails(
     val fileSize: Long
 )
 
+/** An album in the album menu with its number of photos and videos. */
+data class Album(
+    val ref: AlbumRef,
+    val count: Int
+)
+
 /** Which part of the library is being sorted. */
 sealed interface AlbumRef {
     data object All : AlbumRef

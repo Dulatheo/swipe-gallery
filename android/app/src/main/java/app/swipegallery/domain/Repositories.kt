@@ -1,5 +1,6 @@
 package app.swipegallery.domain
 
+import app.swipegallery.domain.model.Album
 import app.swipegallery.domain.model.AlbumRef
 import app.swipegallery.domain.model.Decision
 import app.swipegallery.domain.model.DecisionState
@@ -44,6 +45,15 @@ interface MediaLibrary {
 
     /** Emits whenever the library changes (items added, edited or deleted). Cold; observes while collected. */
     fun changes(): Flow<Unit>
+
+    /** "All photos" first, then every folder (bucket) that has photos or videos, by name. */
+    suspend fun albums(): List<Album>
+}
+
+/** Small flags that outlive the session. */
+interface Preferences {
+    /** The swipe hint on the first card has been shown (or skipped). */
+    var hintShown: Boolean
 }
 
 /** Deletes items through the platform, asking the user where the system requires it. */

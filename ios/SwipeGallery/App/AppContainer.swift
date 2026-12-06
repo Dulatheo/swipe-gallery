@@ -10,6 +10,9 @@ final class AppContainer {
     let images: ImageProviding
     let engine: DecisionEngine
     let deleter: MediaDeleting
+    let videos: VideoProviding
+    let favorites: FavoritesEditing
+    let preferences: PreferencesStoring
 
     init(
         permission: LibraryPermissionProviding = PhotoLibraryPermission(),
@@ -17,9 +20,15 @@ final class AppContainer {
         library: MediaLibraryProviding = PhotoMediaLibrary(),
         images: ImageProviding? = nil,
         deleter: MediaDeleting = PhotoDeleter(),
+        videos: VideoProviding = PhotoVideoProvider(),
+        favorites: FavoritesEditing = PhotoFavorites(),
+        preferences: PreferencesStoring? = nil,
         store: DecisionStoring? = nil
     ) {
         self.deleter = deleter
+        self.videos = videos
+        self.favorites = favorites
+        self.preferences = preferences ?? UserDefaultsPreferences()
         self.permission = permission
         self.navigator = navigator
         self.library = library
@@ -32,7 +41,15 @@ final class AppContainer {
     }
 
     func makeMainViewModel() -> MainViewModel {
-        MainViewModel(library: library, images: images, engine: engine, album: .all(title: L10n.Album.all))
+        MainViewModel(
+            library: library,
+            images: images,
+            videos: videos,
+            favorites: favorites,
+            preferences: preferences,
+            engine: engine,
+            allAlbum: .all(title: L10n.Album.all)
+        )
     }
 
     func makeReviewViewModel(onFinish: @escaping (ReviewOutcome) -> Void) -> ReviewViewModel {

@@ -58,7 +58,6 @@ import app.swipegallery.designsystem.sgSurface
 import app.swipegallery.designsystem.toTextStyle
 import app.swipegallery.feature.main.SwipeDirection
 import kotlin.math.abs
-import kotlin.math.sign
 import kotlinx.coroutines.launch
 
 private const val FLY_OUT_DISTANCE = 1.5f
@@ -78,6 +77,8 @@ fun SwipeableCard(
     onSwiped: (SwipeDirection) -> Unit,
     onTap: () -> Unit,
     modifier: Modifier = Modifier,
+    /** While the first-launch hint plays, it moves the card instead of the finger. */
+    hint: HintFrame? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
     val reduceMotion = rememberReduceMotion()
@@ -90,6 +91,7 @@ fun SwipeableCard(
     val currentOnSwiped by rememberUpdatedState(onSwiped)
     val currentOnProgress by rememberUpdatedState(onProgress)
     val currentOnTap by rememberUpdatedState(onTap)
+    val currentHint by rememberUpdatedState(hint)
 
     fun progressOf(x: Float) = (abs(x) / (width * SgMotion.SwipeThresholdFraction)).coerceIn(0f, 1f)
 
@@ -124,8 +126,14 @@ fun SwipeableCard(
         modifier
             .onSizeChanged { width = it.width.coerceAtLeast(1).toFloat() }
             .graphicsLayer {
-                translationX = offset.value
-                rotationZ = if (reduceMotion) 0f else offset.value / width * SgMotion.SwipeMaxRotationDegrees
+                val hinted = currentHint
+                translationX = hinted?.cardOffset?.dp?.toPx() ?: offset.value
+                rotationZ =
+                    when {
+                        hinted != null -> hinted.cardRotation
+                        reduceMotion -> 0f
+                        else -> offset.value / width * SgMotion.SwipeMaxRotationDegrees
+                    }
                 transformOrigin = TransformOrigin(0.5f, ROTATION_PIVOT_Y)
             }.pointerInput(Unit) { detectTapGestures(onTap = { if (!flying) currentOnTap() }) }
             .pointerInput(Unit) {
@@ -170,7 +178,10 @@ fun SwipeableCard(
     ) {
         CardFrame(Modifier.fillMaxSize()) {
             content()
-            SwipeFeedback(offset = { offset.value }, progress = { progressOf(offset.value) })
+            SwipeFeedback(
+                keep = { currentHint?.keepAmount ?: if (offset.value > 0f) progressOf(offset.value) else 0f },
+                delete = { currentHint?.deleteAmount ?: if (offset.value < 0f) progressOf(offset.value) else 0f }
+            )
         }
     }
 }
@@ -189,16 +200,21 @@ fun CardFrame(modifier: Modifier = Modifier, content: @Composable BoxScope.() ->
     )
 }
 
-/** Colored layer and stamp shown while dragging. */
+/** Colored layers and stamps shown while dragging; [keep] and [delete] are 0…1. */
 @Composable
-private fun BoxScope.SwipeFeedback(offset: () -> Float, progress: () -> Float) {
-    val direction by remember { derivedStateOf { sign(offset()) } }
-    if (direction == 0f) return
-    val keep = direction > 0
+private fun BoxScope.SwipeFeedback(keep: () -> Float, delete: () -> Float) {
+    val showKeep by remember { derivedStateOf { keep() > 0f } }
+    val showDelete by remember { derivedStateOf { delete() > 0f } }
+    if (showKeep) FeedbackLayer(keep = true, amount = keep)
+    if (showDelete) FeedbackLayer(keep = false, amount = delete)
+}
+
+@Composable
+private fun BoxScope.FeedbackLayer(keep: Boolean, amount: () -> Float) {
     Box(
         Modifier
             .matchParentSize()
-            .graphicsLayer { alpha = progress() }
+            .graphicsLayer { alpha = amount() }
     ) {
         Box(Modifier.matchParentSize().background(overlay(keep)))
         SwipeStamp(

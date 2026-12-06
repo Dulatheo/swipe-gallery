@@ -30,6 +30,10 @@ class DecisionEngine(
     var pendingCount = 0
         private set
 
+    /** Items the user chose to keep, in all albums; maintained like [pendingCount]. */
+    var keptCount = 0
+        private set
+
     val pendingIds: List<Long> get() = decisionMap.filterValues { it == DecisionState.PendingDelete }.keys.toList()
 
     val canUndo: Boolean get() = undoStack.isNotEmpty()
@@ -43,6 +47,7 @@ class DecisionEngine(
         decisionMap.clear()
         decisionMap.putAll(all)
         pendingCount = all.values.count { it == DecisionState.PendingDelete }
+        keptCount = all.values.count { it == DecisionState.Keep }
         totalFreedBytes = store.totalFreedBytes()
         loaded = true
     }
@@ -85,5 +90,7 @@ class DecisionEngine(
         val old = if (state == null) decisionMap.remove(assetId) else decisionMap.put(assetId, state)
         if (old == DecisionState.PendingDelete) pendingCount--
         if (state == DecisionState.PendingDelete) pendingCount++
+        if (old == DecisionState.Keep) keptCount--
+        if (state == DecisionState.Keep) keptCount++
     }
 }

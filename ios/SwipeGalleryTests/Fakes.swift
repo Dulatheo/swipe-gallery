@@ -1,3 +1,4 @@
+import AVFoundation
 import UIKit
 @testable import SwipeGallery
 
@@ -14,12 +15,21 @@ struct FakeCollection: MediaCollection {
     }
 }
 
-/// Every item is 1 000 bytes. `collection` can be swapped to simulate outside changes.
+/// Every item is 1 000 bytes. `collection` can be swapped to simulate outside changes;
+/// `albumCollections` holds the other albums by id.
 final class FakeLibrary: MediaLibraryProviding, @unchecked Sendable {
     var collection: FakeCollection
+    var albumCollections: [String: FakeCollection] = [:]
     init(collection: FakeCollection) { self.collection = collection }
 
-    func collection(for album: AlbumRef) async -> MediaCollection { collection }
+    func collection(for album: AlbumRef) async -> MediaCollection {
+        guard let id = album.id else { return collection }
+        return albumCollections[id] ?? FakeCollection(items: [])
+    }
+    func albums(allTitle: String) async -> [Album] {
+        [Album(ref: .all(title: allTitle), count: collection.count)]
+            + albumCollections.keys.sorted().map { Album(ref: AlbumRef(id: $0, title: $0), count: albumCollections[$0]?.count ?? 0) }
+    }
     func details(for id: String) async -> MediaDetails? { MediaDetails(format: "HEIC", fileSize: 3_200_000) }
     func items(for ids: [String]) async -> [MediaItem] {
         let wanted = Set(ids)
@@ -59,4 +69,43 @@ struct FailingStore: DecisionStoring {
     func remove(_ assetIds: [String]) throws { throw Failure() }
     func totalFreedBytes() throws -> Int64 { 0 }
     func commitDeletion(_ assetIds: [String], freedBytes: Int64) throws { throw Failure() }
+}
+
+struct FakeVideos: VideoProviding {
+    func playerItem(for id: String) async -> AVPlayerItem? { nil }
+}
+
+/// Records changes; answers with `succeeds`.
+final class FakeFavorites: FavoritesEditing, @unchecked Sendable {
+    var succeeds = true
+    private(set) var changes: [(String, Bool)] = []
+    func setFavorite(_ id: String, _ isFavorite: Bool) async -> Bool {
+        changes.append((id, isFavorite))
+        return succeeds
+    }
+}
+
+@MainActor
+final class InMemoryPreferences: PreferencesStoring {
+    var hintShown: Bool
+    init(hintShown: Bool = true) { self.hintShown = hintShown }
+}
+
+/// Holds every favorite request until the test answers it, to reproduce overlapping requests.
+@MainActor
+final class GatedFavorites: FavoritesEditing, @unchecked Sendable {
+    private var pending: [CheckedContinuation<Bool, Never>] = []
+    var waiting: Int { pending.count }
+
+    nonisolated func setFavorite(_ id: String, _ isFavorite: Bool) async -> Bool {
+        await withCheckedContinuation { continuation in
+            Task { @MainActor in self.pending.append(continuation) }
+        }
+    }
+
+    /// Answers the oldest waiting request.
+    func answer(_ saved: Bool) {
+        guard !pending.isEmpty else { return }
+        pending.removeFirst().resume(returning: saved)
+    }
 }

@@ -73,18 +73,20 @@ struct SGStateScreen<Badge: View, Extra: View>: View {
 struct SGBadgeCircle: View {
     let icon: SGIcon
     var fill: Color = SGColor.lime
+    /// Icon and border; `SGColor.ink` on the theme surface.
+    var foreground: Color = SGColor.onAccent
 
     var body: some View {
         icon.image
             .resizable()
             .frame(width: SGSize.badgeIcon, height: SGSize.badgeIcon)
-            .foregroundStyle(SGColor.onAccent)
+            .foregroundStyle(foreground)
             .frame(width: SGSize.doneCircle, height: SGSize.doneCircle)
             .sgSurface(
                 Circle(),
                 fill: fill,
                 border: SGBorder.circleButton,
-                borderColor: SGColor.onAccent,
+                borderColor: foreground,
                 shadow: SGShadow.circle
             )
             .accessibilityHidden(true)

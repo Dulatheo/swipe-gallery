@@ -1,5 +1,6 @@
 package app.swipegallery.feature.main
 
+import app.swipegallery.domain.model.Album
 import app.swipegallery.domain.model.AlbumRef
 import app.swipegallery.domain.model.DecisionState
 import app.swipegallery.domain.model.DeletionSummary
@@ -19,13 +20,22 @@ data class CardModel(
 data class MainUiState(
     val phase: Phase = Phase.Loading,
     val album: AlbumRef = AlbumRef.All,
+    /** Albums for the menu; loaded when the menu opens. */
+    val albums: List<Album> = emptyList(),
+    val menuOpen: Boolean = false,
     val freedBytes: Long = 0,
     val decidedCount: Int = 0,
     val totalCount: Int = 0,
     val pendingCount: Int = 0,
+    /** Kept items in all albums, for the "All sorted" screen. */
+    val keptCount: Int = 0,
     val current: CardModel? = null,
     val next: CardModel? = null,
     val canUndo: Boolean = false,
+    /** Videos play with sound once the user turned it on; resets with the session. */
+    val soundOn: Boolean = false,
+    /** The swipe hint should play on the current card (first launch only). */
+    val hintPending: Boolean = false,
     /** Bumped when a swipe could not be saved, so the view rebuilds the card back in place. */
     val cardGeneration: Int = 0,
     val reviewVisible: Boolean = false,
@@ -70,4 +80,17 @@ sealed interface MainAction {
     ) : MainAction
 
     data object DoneClosed : MainAction
+
+    data object AlbumButtonTapped : MainAction
+
+    data object MenuDismissed : MainAction
+
+    data class AlbumSelected(
+        val album: AlbumRef
+    ) : MainAction
+
+    data object SoundToggled : MainAction
+
+    /** The hint finished, was interrupted by a touch, or was skipped (animations off). */
+    data object HintFinished : MainAction
 }

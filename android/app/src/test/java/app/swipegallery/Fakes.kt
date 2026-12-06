@@ -5,6 +5,8 @@ import app.swipegallery.domain.ImagePrefetcher
 import app.swipegallery.domain.MediaCollection
 import app.swipegallery.domain.MediaDeleter
 import app.swipegallery.domain.MediaLibrary
+import app.swipegallery.domain.Preferences
+import app.swipegallery.domain.model.Album
 import app.swipegallery.domain.model.AlbumRef
 import app.swipegallery.domain.model.Decision
 import app.swipegallery.domain.model.DecisionState
@@ -36,11 +38,33 @@ class FakeCollection(
     }
 }
 
-/** Every item is 1 000 bytes. `collection` can be swapped to simulate changes made outside the app. */
+/**
+ * Every item is 1 000 bytes. `collection` can be swapped to simulate changes made outside the app;
+ * [buckets] holds the other albums by name (the name is also the bucket id).
+ */
 class FakeLibrary(
     var collection: MediaCollection
 ) : MediaLibrary {
-    override suspend fun collection(album: AlbumRef): MediaCollection = collection
+    val buckets = mutableMapOf<String, MediaCollection>()
+
+    /** The next collection read throws once, like a MediaStore query that fails. */
+    var failNextRead = false
+
+    override suspend fun collection(album: AlbumRef): MediaCollection = when {
+        failNextRead -> {
+            failNextRead = false
+            throw IllegalStateException("query failed")
+        }
+        else -> collectionOf(album)
+    }
+
+    private fun collectionOf(album: AlbumRef): MediaCollection = when (album) {
+        AlbumRef.All -> collection
+        is AlbumRef.Bucket -> buckets[album.id] ?: FakeCollection(LongArray(0))
+    }
+
+    override suspend fun albums(): List<Album> = listOf(Album(AlbumRef.All, collection.count)) +
+        buckets.keys.sorted().map { Album(AlbumRef.Bucket(it, it), buckets.getValue(it).count) }
 
     override suspend fun details(id: Long) = MediaDetails("HEIC", 3_200_000)
 
@@ -111,3 +135,7 @@ class FailingStore : DecisionStore {
 
     override suspend fun commitDeletion(assetIds: Collection<Long>, freedBytes: Long): Unit = throw IllegalStateException("disk full")
 }
+
+class InMemoryPreferences(
+    override var hintShown: Boolean = true
+) : Preferences

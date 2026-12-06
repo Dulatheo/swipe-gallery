@@ -68,6 +68,7 @@ dependencies {
     ksp(libs.room.compiler)
     implementation(libs.coil.compose)
     implementation(libs.coil.video)
+    implementation(libs.media3.exoplayer)
     debugImplementation(libs.compose.ui.tooling)
 
     testImplementation(libs.junit)

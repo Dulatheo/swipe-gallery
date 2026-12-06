@@ -9,6 +9,8 @@ struct SwipeableCard<Content: View>: View {
     let onSwiped: (SwipeDirection) -> Void
     /// Tap on the card; ignored while it is flying out so it cannot undo mid-swipe.
     let onTap: () -> Void
+    /// While the first-launch hint plays, it moves the card instead of the finger.
+    var hint: HintFrame?
     @ViewBuilder let content: Content
 
     @State private var offset: CGFloat = 0
@@ -21,10 +23,10 @@ struct SwipeableCard<Content: View>: View {
         GeometryReader { proxy in
             let width = proxy.size.width
             content
-                .overlay { SwipeFeedback(offset: offset, width: width) }
+                .overlay { feedback(width: width) }
                 .sgCardFrame()
                 .rotationEffect(rotation(width: width), anchor: UnitPoint(x: 0.5, y: 1.1))
-                .offset(x: offset)
+                .offset(x: hint?.cardOffset ?? offset)
                 .gesture(drag(width: width))
                 .onTapGesture { if !flying { onTap() } }
                 .onChange(of: command) { direction in
@@ -36,7 +38,15 @@ struct SwipeableCard<Content: View>: View {
         }
     }
 
+    private func feedback(width: CGFloat) -> SwipeFeedback {
+        if let hint { return SwipeFeedback(keep: hint.keepAmount, delete: hint.deleteAmount) }
+        guard width > 0 else { return SwipeFeedback(keep: 0, delete: 0) }
+        let amount = min(1, Double(abs(offset) / (width * SGMotion.swipeThresholdFraction)))
+        return SwipeFeedback(keep: offset > 0 ? amount : 0, delete: offset < 0 ? amount : 0)
+    }
+
     private func rotation(width: CGFloat) -> Angle {
+        if let hint { return .degrees(hint.cardRotation) }
         guard width > 0, !reduceMotion else { return .zero }
         return .degrees(Double(offset / width) * SGMotion.swipeMaxRotationDegrees)
     }
@@ -88,31 +98,32 @@ struct SwipeableCard<Content: View>: View {
     }
 }
 
-/// Colored layer and stamp shown while dragging.
+/// Colored layer and stamp shown while dragging; `keep` and `delete` are 0…1.
 private struct SwipeFeedback: View {
-    let offset: CGFloat
-    let width: CGFloat
-
-    private var amount: Double {
-        guard width > 0 else { return 0 }
-        return min(1, Double(abs(offset) / (width * SGMotion.swipeThresholdFraction)))
-    }
+    let keep: Double
+    let delete: Double
 
     var body: some View {
         ZStack {
-            if offset > 0 {
-                SGColor.swipeKeepOverlay
-                SwipeStamp(text: L10n.Swipe.stampKeep, fill: SGColor.swipeKeepStamp, angle: -10)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            } else if offset < 0 {
-                SGColor.swipeDeleteOverlay
-                SwipeStamp(text: L10n.Swipe.stampDelete, fill: SGColor.swipeDeleteStamp, angle: 10)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+            if keep > 0 {
+                layer(SGColor.swipeKeepOverlay, L10n.Swipe.stampKeep, SGColor.swipeKeepStamp, angle: -10, alignment: .topLeading)
+                    .opacity(keep)
+            }
+            if delete > 0 {
+                layer(SGColor.swipeDeleteOverlay, L10n.Swipe.stampDelete, SGColor.swipeDeleteStamp, angle: 10, alignment: .topTrailing)
+                    .opacity(delete)
             }
         }
-        .opacity(amount)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    private func layer(_ overlay: Color, _ stamp: String, _ fill: Color, angle: Double, alignment: Alignment) -> some View {
+        ZStack {
+            overlay
+            SwipeStamp(text: stamp, fill: fill, angle: angle)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
+        }
     }
 }
 

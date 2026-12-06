@@ -44,6 +44,9 @@
       "unselectedCardShade": "rgba(0,0,0,0.12)",
       "alertScrim": "rgba(10,8,20,0.55)",
       "menuScrim": "rgba(10,8,20,0.28)",
+      "hintFingerFill": "rgba(255,255,255,0.45)",
+      "hintFingerBorder": "#FFFFFF",
+      "hintFingerShadow": "rgba(0,0,0,0.25)",
       "confetti": [
         "#C6F432",
         "#FF7A45",
@@ -232,10 +235,13 @@
       "grabberHeight": 5,
       "sheetTopInset": 44,
       "hintFinger": 60,
+      "hintFingerShadowBlur": 7,
+      "hintFingerShadowY": 4,
       "trackerHeight": 4,
       "alertMaxWidth": 330,
       "icon": 20,
       "iconLarge": 28,
+      "iconMedium": 24,
       "iconSmall": 18,
       "badgeIcon": 40,
       "stickerWidth": 118,
@@ -275,6 +281,7 @@
     "hintLoopSeconds": 7,
     "hintSwipeOffset": 110,
     "hintSwipeRotationDegrees": 9,
+    "hintFingerTravel": 100,
     "nextCardScale": {
       "idle": 0.94,
       "swiping": 0.98
