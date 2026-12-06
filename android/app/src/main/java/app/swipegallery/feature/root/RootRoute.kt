@@ -10,15 +10,17 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.swipegallery.feature.main.MainPlaceholderScreen
+import androidx.lifecycle.viewmodel.compose.viewModel
+import app.swipegallery.feature.main.MainRoute
 import app.swipegallery.feature.onboarding.OnboardingScreen
 import app.swipegallery.feature.permission.PermissionScreen
 import app.swipegallery.feature.permission.PermissionScreenKind
 
 @Composable
-fun RootRoute(viewModel: RootViewModel) {
+fun RootRoute(viewModel: RootViewModel, mainFactory: ViewModelProvider.Factory) {
     val screen by viewModel.screen.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val launcher =
@@ -44,6 +46,6 @@ fun RootRoute(viewModel: RootViewModel) {
         RootScreen.Onboarding -> OnboardingScreen(onRequestAccess = { viewModel.onAction(RootAction.RequestAccess) })
         RootScreen.Denied -> PermissionScreen(PermissionScreenKind.Denied, viewModel::onAction)
         RootScreen.Limited -> PermissionScreen(PermissionScreenKind.Limited, viewModel::onAction)
-        RootScreen.Main -> MainPlaceholderScreen()
+        RootScreen.Main -> MainRoute(viewModel(factory = mainFactory))
     }
 }

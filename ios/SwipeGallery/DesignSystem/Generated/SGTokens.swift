@@ -109,6 +109,9 @@ enum SGSize {
     static let stickerLineShort: CGFloat = 48
     static let stickerOffsetBack: CGFloat = 18
     static let stickerOffsetFront: CGFloat = 14
+    static let badgeOffsetX: CGFloat = 10
+    static let badgeOffsetY: CGFloat = 8
+    static let durationIcon: CGFloat = 12
 }
 
 /// Spacing, pt.
@@ -125,6 +128,11 @@ enum SGSpacing {
     static let doneGap: CGFloat = 18
     static let small: CGFloat = 6
     static let medium: CGFloat = 10
+    static let tiny: CGFloat = 2
+    static let xsmall: CGFloat = 4
+    static let smallPlus: CGFloat = 8
+    static let inner: CGFloat = 14
+    static let stampInset: CGFloat = 22
 }
 
 /// Hard shadows: offset to the bottom-right in ink color, never blurred.
@@ -150,6 +158,8 @@ enum SGTextStyle {
     static let small = SGTypeStyle(family: .body, size: 12, weight: 600)
     static let body = SGTypeStyle(family: .body, size: 16, weight: 500)
     static let alertBody = SGTypeStyle(family: .body, size: 15, weight: 500)
+    static let pill = SGTypeStyle(family: .body, size: 14, weight: 700)
+    static let badge = SGTypeStyle(family: .body, size: 13, weight: 700)
 }
 
 /// Motion constants.

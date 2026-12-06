@@ -17,9 +17,10 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val container = (application as SwipeGalleryApplication).container
         val factory = viewModelFactory { initializer { RootViewModel(container.permission) } }
+        val mainFactory = viewModelFactory { initializer { container.makeMainViewModel() } }
         setContent {
             SgTheme {
-                RootRoute(viewModel(factory = factory))
+                RootRoute(viewModel(factory = factory), mainFactory)
             }
         }
     }

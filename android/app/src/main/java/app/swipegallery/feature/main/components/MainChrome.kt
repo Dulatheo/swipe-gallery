@@ -1,0 +1,196 @@
+package app.swipegallery.feature.main.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import app.swipegallery.R
+import app.swipegallery.designsystem.SgFontScaleCap
+import app.swipegallery.designsystem.SgTheme
+import app.swipegallery.designsystem.components.SgButton
+import app.swipegallery.designsystem.components.SgButtonKind
+import app.swipegallery.designsystem.components.SgIconPlacement
+import app.swipegallery.designsystem.components.SgPill
+import app.swipegallery.designsystem.generated.SgAccent
+import app.swipegallery.designsystem.generated.SgBorder
+import app.swipegallery.designsystem.generated.SgIcon
+import app.swipegallery.designsystem.generated.SgRadius
+import app.swipegallery.designsystem.generated.SgShadow
+import app.swipegallery.designsystem.generated.SgSize
+import app.swipegallery.designsystem.generated.SgSpacing
+import app.swipegallery.designsystem.generated.SgTextStyle
+import app.swipegallery.designsystem.sgSurface
+import app.swipegallery.designsystem.toTextStyle
+import app.swipegallery.domain.format.Formatters
+
+/** Album button and "freed" chip. */
+@Composable
+fun MainTopBar(albumTitle: String, freedBytes: Long) {
+    val colors = SgTheme.colors
+    val albumLabel = stringResource(R.string.a11y_pick_album, albumTitle)
+    SgFontScaleCap {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            SgPill(
+                Modifier
+                    .weight(1f, fill = false)
+                    .padding(end = SgSpacing.Medium)
+                    .semantics(mergeDescendants = true) {
+                        contentDescription = albumLabel
+                        role = Role.Button
+                    }
+            ) {
+                Text(
+                    albumTitle,
+                    style = SgTextStyle.AlbumName.toTextStyle(),
+                    color = colors.text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false)
+                )
+                Icon(painterResource(SgIcon.ChevronDown.res), null, tint = colors.text, modifier = Modifier.size(SgSize.IconSmall))
+            }
+            SgPill(Modifier.semantics(mergeDescendants = true) {}, fill = SgAccent.Lime, borderColor = SgAccent.OnAccent) {
+                Text(
+                    Formatters.size(freedBytes, stringResource(R.string.units_mb), stringResource(R.string.units_gb)),
+                    style = SgTextStyle.ChipNumber.toTextStyle(),
+                    color = SgAccent.OnAccent,
+                    maxLines = 1
+                )
+                Text(
+                    stringResource(R.string.main_freed_label),
+                    style = SgTextStyle.Caption.toTextStyle(),
+                    color = SgAccent.OnAccent,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
+/** Progress bar with "Sorted X of Y". */
+@Composable
+fun MainProgress(decided: Int, total: Int, progress: Float) {
+    val colors = SgTheme.colors
+    val shape = RoundedCornerShape(SgRadius.Progress)
+    Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(SgSpacing.Small)) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(SgSize.ProgressHeight)
+                .sgSurface(shape, colors.surface, SgBorder.Chip, colors.ink)
+                .clip(shape)
+        ) {
+            Box(
+                Modifier
+                    .fillMaxHeight()
+                    .fillMaxWidth(progress.coerceIn(0f, 1f))
+                    .background(colors.ink, CircleShape)
+            )
+        }
+        Text(
+            stringResource(R.string.main_progress, Formatters.count(decided), Formatters.count(total)),
+            style = SgTextStyle.Small.toTextStyle(),
+            color = colors.textSecondary
+        )
+    }
+}
+
+/** Delete, confirm (with pending counter) and Keep. */
+@Composable
+fun MainBottomBar(pendingCount: Int, enabled: Boolean, onDelete: () -> Unit, onKeep: () -> Unit, onConfirm: () -> Unit) {
+    Row(
+        Modifier.padding(end = SgShadow.Medium.x),
+        horizontalArrangement = Arrangement.spacedBy(SgSpacing.Gap),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        SgButton(
+            stringResource(R.string.main_delete),
+            SgButtonKind.Delete,
+            onDelete,
+            Modifier.weight(1f),
+            SgIcon.ArrowLeft,
+            enabled = enabled
+        )
+        ConfirmButton(pendingCount, onConfirm)
+        SgButton(
+            stringResource(R.string.main_keep),
+            SgButtonKind.Keep,
+            onKeep,
+            Modifier.weight(1f),
+            SgIcon.ArrowRight,
+            SgIconPlacement.Trailing,
+            enabled = enabled
+        )
+    }
+}
+
+/** Round lime button that opens the review sheet; shows the number of marked items. */
+@Composable
+private fun ConfirmButton(count: Int, onClick: () -> Unit) {
+    val colors = SgTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val press = if (pressed) SgShadow.Medium.x / 2 else 0.dp
+    val label =
+        if (count > 0) {
+            stringResource(R.string.a11y_confirm_deletion, Formatters.count(count))
+        } else {
+            stringResource(R.string.a11y_confirm_deletion_empty)
+        }
+    Box(Modifier.size(SgSize.ConfirmButton).offset(x = press, y = press)) {
+        Box(
+            Modifier
+                .matchParentSize()
+                .sgSurface(CircleShape, SgAccent.Lime, SgBorder.CircleButton, SgAccent.OnAccent, SgShadow.Medium, colors.ink)
+                .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = label },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(painterResource(SgIcon.Check.res), null, tint = SgAccent.OnAccent, modifier = Modifier.size(SgSize.IconLarge))
+        }
+        if (count > 0) {
+            SgFontScaleCap(max = 1f) {
+                Box(
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .offset(x = SgSize.BadgeOffsetX, y = -SgSize.BadgeOffsetY)
+                        .defaultMinSize(minWidth = SgSize.Badge, minHeight = SgSize.Badge)
+                        .sgSurface(CircleShape, SgAccent.Delete, SgBorder.Chip, SgAccent.OnAccent)
+                        .padding(horizontal = SgSpacing.Small),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(Formatters.count(count), style = SgTextStyle.Badge.toTextStyle(), color = SgAccent.OnAccent, maxLines = 1)
+                }
+            }
+        }
+    }
+}

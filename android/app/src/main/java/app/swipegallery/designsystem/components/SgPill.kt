@@ -29,7 +29,7 @@ fun SgPill(
         modifier
             .defaultMinSize(minHeight = SgSize.ChipHeight)
             .sgSurface(CircleShape, fill, SgBorder.Chip, borderColor)
-            .padding(horizontal = SgSpacing.Gap + SgBorder.Chip),
+            .padding(horizontal = SgSpacing.Inner),
         horizontalArrangement = Arrangement.spacedBy(SgSpacing.Small),
         verticalAlignment = Alignment.CenterVertically,
         content = content

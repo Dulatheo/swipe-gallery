@@ -8,7 +8,7 @@ struct SGPill<Content: View>: View {
 
     var body: some View {
         HStack(spacing: SGSpacing.small) { content }
-            .padding(.horizontal, SGSpacing.gap + 2)
+            .padding(.horizontal, SGSpacing.inner)
             .frame(minHeight: SGSize.chipHeight)
             .sgSurface(Capsule(), fill: fill, border: SGBorder.chip, borderColor: borderColor)
     }

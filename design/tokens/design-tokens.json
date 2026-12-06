@@ -146,6 +146,16 @@
         "family": "body",
         "size": 15,
         "weight": 500
+      },
+      "pill": {
+        "family": "body",
+        "size": 14,
+        "weight": 700
+      },
+      "badge": {
+        "family": "body",
+        "size": 13,
+        "weight": 700
       }
     }
   },
@@ -236,7 +246,10 @@
       "stickerLineLong": 72,
       "stickerLineShort": 48,
       "stickerOffsetBack": 18,
-      "stickerOffsetFront": 14
+      "stickerOffsetFront": 14,
+      "badgeOffsetX": 10,
+      "badgeOffsetY": 8,
+      "durationIcon": 12
     },
     "spacing": {
       "screenSide": 18,
@@ -250,7 +263,12 @@
       "sheetGap": 14,
       "doneGap": 18,
       "small": 6,
-      "medium": 10
+      "medium": 10,
+      "tiny": 2,
+      "xsmall": 4,
+      "smallPlus": 8,
+      "inner": 14,
+      "stampInset": 22
     }
   },
   "motion": {

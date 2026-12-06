@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     @ObservedObject var viewModel: RootViewModel
+    let makeMain: @MainActor () -> MainViewModel
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -22,11 +23,22 @@ struct RootView: View {
         case .limited:
             PermissionView(kind: .limited, send: send)
         case .main:
-            MainPlaceholderView()
+            MainRoute(make: makeMain)
         }
     }
 
     private func send(_ action: RootViewModel.Action) {
         Task { await viewModel.onAction(action) }
     }
+}
+
+/// Owns the main view model for as long as the main screen is shown.
+private struct MainRoute: View {
+    @StateObject private var viewModel: MainViewModel
+
+    init(make: @escaping @MainActor () -> MainViewModel) {
+        _viewModel = StateObject(wrappedValue: make())
+    }
+
+    var body: some View { MainView(viewModel: viewModel) }
 }
