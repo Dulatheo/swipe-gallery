@@ -53,7 +53,8 @@ fun SgButton(
     icon: SgIcon? = null,
     iconPlacement: SgIconPlacement = SgIconPlacement.Leading,
     enabled: Boolean = true,
-    height: Dp = SgSize.ButtonHeight
+    height: Dp = SgSize.ButtonHeight,
+    radius: Dp = SgRadius.Button
 ) {
     val colors = SgTheme.colors
     val fill =
@@ -65,7 +66,7 @@ fun SgButton(
         }
     val foreground = if (kind == SgButtonKind.Outline) colors.text else SgAccent.OnAccent
     val border = if (kind == SgButtonKind.Outline) colors.ink else SgAccent.OnAccent
-    val shape = RoundedCornerShape(SgRadius.Button)
+    val shape = RoundedCornerShape(radius)
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val press = if (pressed) SgShadow.Medium.x / 2 else 0.dp

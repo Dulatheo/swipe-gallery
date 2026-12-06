@@ -2,8 +2,10 @@ package app.swipegallery.feature.main
 
 import app.swipegallery.domain.model.AlbumRef
 import app.swipegallery.domain.model.DecisionState
+import app.swipegallery.domain.model.DeletionSummary
 import app.swipegallery.domain.model.MediaDetails
 import app.swipegallery.domain.model.MediaItem
+import app.swipegallery.feature.review.ReviewOutcome
 
 /** One card on the main screen. */
 data class CardModel(
@@ -25,7 +27,10 @@ data class MainUiState(
     val next: CardModel? = null,
     val canUndo: Boolean = false,
     /** Bumped when a swipe could not be saved, so the view rebuilds the card back in place. */
-    val cardGeneration: Int = 0
+    val cardGeneration: Int = 0,
+    val reviewVisible: Boolean = false,
+    /** Set after a deletion: the "Done!" screen is shown until it is closed. */
+    val done: DeletionSummary? = null
 ) {
     enum class Phase { Loading, Reviewing, Finished, Empty, Failed }
 
@@ -54,4 +59,13 @@ sealed interface MainAction {
         val widthPx: Int,
         val heightPx: Int
     ) : MainAction
+
+    /** The round ✓ button: opens the review sheet when something is marked. */
+    data object ConfirmTapped : MainAction
+
+    data class ReviewFinished(
+        val outcome: ReviewOutcome
+    ) : MainAction
+
+    data object DoneClosed : MainAction
 }

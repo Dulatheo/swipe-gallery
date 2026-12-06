@@ -9,6 +9,7 @@ import app.swipegallery.domain.model.AlbumRef
 import app.swipegallery.domain.model.DecisionState
 import app.swipegallery.domain.review.DecisionEngine
 import app.swipegallery.domain.review.ReviewQueue
+import app.swipegallery.feature.review.ReviewOutcome
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -52,6 +53,13 @@ class MainViewModel(
                 cardSize = action.widthPx to action.heightPx
                 updatePrefetch()
             }
+            MainAction.ConfirmTapped -> _state.update { if (it.pendingCount > 0) it.copy(reviewVisible = true) else it }
+            is MainAction.ReviewFinished -> {
+                val done = (action.outcome as? ReviewOutcome.Deleted)?.summary
+                _state.update { it.copy(reviewVisible = false, done = done ?: it.done) }
+                reload()
+            }
+            MainAction.DoneClosed -> _state.update { it.copy(done = null) }
         }
     }
 
@@ -72,6 +80,24 @@ class MainViewModel(
         val decided = decidedCount(loaded, engine.decisions)
         _state.update { it.copy(totalCount = loaded.count, decidedCount = decided) }
         refresh()
+        observeLibrary()
+    }
+
+    /** Re-reads the album (after a deletion or any change in the library) and rebuilds the queue. */
+    private suspend fun reload() {
+        if (collection == null) return
+        val loaded = runCatching { library.collection(_state.value.album) }.getOrNull() ?: return
+        val decided = decidedCount(loaded, engine.decisions)
+        collection = loaded
+        queue = ReviewQueue(loaded.count, loaded::idAt)
+        _state.update { it.copy(totalCount = loaded.count, decidedCount = decided) }
+        refresh()
+    }
+
+    private fun observeLibrary() {
+        viewModelScope.launch {
+            library.changes().collect { actions.withLock { reload() } }
+        }
     }
 
     /** One pass over identifiers only, off the main thread; done once per album. */
@@ -97,9 +123,18 @@ class MainViewModel(
 
     private suspend fun undo() {
         val entry = runCatching { engine.undo() }.getOrNull() ?: return
-        queue?.rewind(entry.index)
+        queue?.rewind(indexOf(entry.assetId, near = entry.index))
         _state.update { it.copy(decidedCount = maxOf(0, it.decidedCount - 1)) }
         refresh()
+    }
+
+    /** After a reload items may have shifted a little; look around the old index, else start over from the top. */
+    private fun indexOf(id: Long, near: Int): Int {
+        val collection = collection ?: return 0
+        if (near < collection.count && collection.idAt(near) == id) return near
+        val lower = maxOf(0, near - UNDO_SEARCH_RADIUS)
+        val upper = minOf(collection.count, near + UNDO_SEARCH_RADIUS + 1)
+        return (lower until upper).firstOrNull { collection.idAt(it) == id } ?: 0
     }
 
     // endregion
@@ -158,5 +193,6 @@ class MainViewModel(
 
     private companion object {
         const val PREFETCH_COUNT = 3
+        const val UNDO_SEARCH_RADIUS = 64
     }
 }

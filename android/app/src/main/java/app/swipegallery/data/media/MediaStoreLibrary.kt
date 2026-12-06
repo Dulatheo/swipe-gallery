@@ -2,7 +2,10 @@ package app.swipegallery.data.media
 
 import android.content.ContentResolver
 import android.content.ContentUris
+import android.database.ContentObserver
 import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.provider.MediaStore
 import android.provider.MediaStore.Files.FileColumns
 import app.swipegallery.domain.MediaCollection
@@ -14,6 +17,10 @@ import app.swipegallery.domain.model.MediaKind
 import java.util.Locale
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.withContext
 
 /**
@@ -27,15 +34,54 @@ class MediaStoreLibrary(
     private val filesUri: Uri = MediaStore.Files.getContentUri("external")
 
     override suspend fun collection(album: AlbumRef): MediaCollection = withContext(io) {
-        val selection = StringBuilder("${FileColumns.MEDIA_TYPE} IN (?, ?)")
-        val args = mutableListOf(FileColumns.MEDIA_TYPE_IMAGE.toString(), FileColumns.MEDIA_TYPE_VIDEO.toString())
+        val selection = StringBuilder(MEDIA_SELECTION)
+        val args = mutableListOf(*MEDIA_ARGS)
         if (album is AlbumRef.Bucket) {
             selection.append(" AND $BUCKET_ID = ?")
             args += album.id
         }
+        query(selection.toString(), args.toTypedArray())
+    }
+
+    override suspend fun items(ids: Collection<Long>): List<MediaItem> = withContext(io) {
+        ids
+            .chunked(QUERY_CHUNK)
+            .flatMap { chunk ->
+                val placeholders = chunk.joinToString(",") { "?" }
+                val found = query("$MEDIA_SELECTION AND ${FileColumns._ID} IN ($placeholders)", MEDIA_ARGS + chunk.map(Long::toString))
+                (0 until found.count).map(found::itemAt)
+            }.sortedWith(compareByDescending<MediaItem> { it.createdAtMillis ?: 0L }.thenByDescending { it.id })
+    }
+
+    override suspend fun sizes(ids: Collection<Long>): Map<Long, Long> = withContext(io) {
+        val result = HashMap<Long, Long>(ids.size)
+        ids.chunked(QUERY_CHUNK).forEach { chunk ->
+            val placeholders = chunk.joinToString(",") { "?" }
+            val projection = arrayOf(FileColumns._ID, FileColumns.SIZE)
+            val selection = "${FileColumns._ID} IN ($placeholders)"
+            resolver.query(filesUri, projection, selection, chunk.map(Long::toString).toTypedArray(), null)?.use { cursor ->
+                while (cursor.moveToNext()) result[cursor.getLong(0)] = cursor.getLong(1)
+            }
+        }
+        result
+    }
+
+    override fun changes(): Flow<Unit> = callbackFlow {
+        val observer =
+            object : ContentObserver(Handler(Looper.getMainLooper())) {
+                override fun onChange(selfChange: Boolean) {
+                    trySend(Unit)
+                }
+            }
+        resolver.registerContentObserver(filesUri, true, observer)
+        awaitClose { resolver.unregisterContentObserver(observer) }
+    }.conflate()
+
+    /** Reads matching rows, newest first, into primitive arrays. */
+    private fun query(selection: String, args: Array<String>): ArrayMediaCollection {
         val projection = arrayOf(FileColumns._ID, FileColumns.MEDIA_TYPE, DATE_TAKEN, FileColumns.DATE_ADDED, DURATION)
         val sort = "$DATE_TAKEN DESC, ${FileColumns.DATE_ADDED} DESC, ${FileColumns._ID} DESC"
-        resolver.query(filesUri, projection, selection.toString(), args.toTypedArray(), sort)?.use { cursor ->
+        return resolver.query(filesUri, projection, selection, args, sort)?.use { cursor ->
             val size = cursor.count
             val ids = LongArray(size)
             val videos = BooleanArray(size)
@@ -71,6 +117,11 @@ class MediaStoreLibrary(
         const val DURATION = "duration"
         const val BUCKET_ID = "bucket_id"
         const val MILLIS_PER_SECOND = 1000L
+
+        /** Stays well under SQLite's bound-parameter limit (999 on old devices). */
+        const val QUERY_CHUNK = 500
+        val MEDIA_SELECTION = "${FileColumns.MEDIA_TYPE} IN (?, ?)"
+        val MEDIA_ARGS = arrayOf(FileColumns.MEDIA_TYPE_IMAGE.toString(), FileColumns.MEDIA_TYPE_VIDEO.toString())
     }
 }
 

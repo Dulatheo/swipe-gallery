@@ -51,6 +51,7 @@ import app.swipegallery.designsystem.generated.SgTextStyle
 import app.swipegallery.designsystem.sgSurface
 import app.swipegallery.designsystem.toTextStyle
 import app.swipegallery.domain.format.Formatters
+import app.swipegallery.feature.common.sizeText
 
 /** Album button and "freed" chip. */
 @Composable
@@ -80,7 +81,7 @@ fun MainTopBar(albumTitle: String, freedBytes: Long) {
             }
             SgPill(Modifier.semantics(mergeDescendants = true) {}, fill = SgAccent.Lime, borderColor = SgAccent.OnAccent) {
                 Text(
-                    Formatters.size(freedBytes, stringResource(R.string.units_mb), stringResource(R.string.units_gb)),
+                    sizeText(freedBytes),
                     style = SgTextStyle.ChipNumber.toTextStyle(),
                     color = SgAccent.OnAccent,
                     maxLines = 1

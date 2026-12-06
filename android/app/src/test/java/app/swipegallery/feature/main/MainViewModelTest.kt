@@ -8,7 +8,9 @@ import app.swipegallery.InMemoryDecisionStore
 import app.swipegallery.domain.DecisionStore
 import app.swipegallery.domain.model.Decision
 import app.swipegallery.domain.model.DecisionState
+import app.swipegallery.domain.model.DeletionSummary
 import app.swipegallery.domain.review.DecisionEngine
+import app.swipegallery.feature.review.ReviewOutcome
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -35,9 +37,13 @@ class MainViewModelTest {
     @After
     fun tearDown() = Dispatchers.resetMain()
 
-    private fun makeViewModel(count: Int = 6, store: DecisionStore = InMemoryDecisionStore()): Pair<MainViewModel, FakePrefetcher> {
+    private fun makeViewModel(
+        count: Int = 6,
+        store: DecisionStore = InMemoryDecisionStore(),
+        library: FakeLibrary = FakeLibrary(FakeCollection.of(count))
+    ): Pair<MainViewModel, FakePrefetcher> {
         val prefetcher = FakePrefetcher()
-        val vm = MainViewModel(FakeLibrary(FakeCollection.of(count)), prefetcher, DecisionEngine(store), background = dispatcher)
+        val vm = MainViewModel(library, prefetcher, DecisionEngine(store), background = dispatcher)
         return vm to prefetcher
     }
 
@@ -143,5 +149,54 @@ class MainViewModelTest {
         repeat(200) { swipe(vm, SwipeDirection.Right) }
         assertTrue((System.nanoTime() - start) / 1_000_000 < 2_000)
         assertEquals(200L, vm.state.value.current?.id)
+    }
+
+    @Test
+    fun confirmOpensReviewOnlyWithMarks() = runTest(dispatcher) {
+        val (vm, _) = makeViewModel()
+        send(vm, MainAction.Appeared)
+        send(vm, MainAction.ConfirmTapped)
+        assertFalse(vm.state.value.reviewVisible)
+        swipe(vm, SwipeDirection.Left)
+        send(vm, MainAction.ConfirmTapped)
+        assertTrue(vm.state.value.reviewVisible)
+    }
+
+    @Test
+    fun deletionShowsDoneAndReloadsLibrary() = runTest(dispatcher) {
+        val library = FakeLibrary(FakeCollection.of(6))
+        val (vm, _) = makeViewModel(library = library)
+        send(vm, MainAction.Appeared)
+        swipe(vm, SwipeDirection.Left)
+        send(vm, MainAction.ConfirmTapped)
+
+        // The sheet deleted item 0 (in the app it shares the engine; here only the library changes).
+        library.collection = FakeCollection(LongArray(5) { it + 1L })
+        val summary = DeletionSummary(1_000, 1, 0, 1_000, movedToTrash = true)
+        send(vm, MainAction.ReviewFinished(ReviewOutcome.Deleted(summary)))
+        val state = vm.state.value
+        assertFalse(state.reviewVisible)
+        assertEquals(summary, state.done)
+        assertEquals(5, state.totalCount)
+        assertEquals(1L, state.current?.id)
+
+        send(vm, MainAction.DoneClosed)
+        assertNull(vm.state.value.done)
+    }
+
+    @Test
+    fun undoAfterReloadFindsTheCardAtItsShiftedIndex() = runTest(dispatcher) {
+        val library = FakeLibrary(FakeCollection.of(6))
+        val (vm, _) = makeViewModel(library = library)
+        send(vm, MainAction.Appeared)
+        repeat(3) { swipe(vm, SwipeDirection.Right) }
+        // Item 0 is deleted outside the app: every later index shifts up by one.
+        library.collection = FakeCollection(LongArray(5) { it + 1L })
+        send(vm, MainAction.ReviewFinished(ReviewOutcome.Closed))
+        assertEquals(3L, vm.state.value.current?.id)
+
+        send(vm, MainAction.Undo)
+        assertEquals(2L, vm.state.value.current?.id)
+        assertEquals(1, vm.state.value.decidedCount)
     }
 }

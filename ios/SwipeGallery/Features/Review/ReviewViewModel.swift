@@ -40,6 +40,8 @@ final class ReviewViewModel: ObservableObject {
     }
 
     func onAction(_ action: Action) async {
+        // Finished: the sheet is going away, nothing else may change.
+        guard !finished else { return }
         switch action {
         case .appeared: await load()
         case .toggleSelecting: toggleSelecting()
