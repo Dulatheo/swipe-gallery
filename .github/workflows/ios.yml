@@ -53,6 +53,7 @@ jobs:
       - name: Test
         run: |
           set -o pipefail
+          mkdir -p build
           xcodebuild test \
             -scheme SwipeGallery \
             -destination "id=${{ steps.sim.outputs.udid }}" \
