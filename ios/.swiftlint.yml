@@ -1,0 +1,21 @@
+excluded:
+  - SwipeGallery/Generated
+  - SwipeGallery/DesignSystem/Generated
+disabled_rules:
+  - trailing_comma
+opt_in_rules:
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - empty_count
+  - first_where
+  - closure_spacing
+line_length:
+  warning: 140
+  error: 200
+function_body_length:
+  warning: 40
+  error: 80
+type_body_length:
+  warning: 250
+identifier_name:
+  excluded: [x, y, n, id, i]

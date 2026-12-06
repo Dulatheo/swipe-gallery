@@ -1,0 +1,69 @@
+name: SwipeGallery
+options:
+  bundleIdPrefix: app.swipegallery
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: NO
+targets:
+  SwipeGallery:
+    type: application
+    platform: iOS
+    sources:
+      - path: SwipeGallery
+      - path: ../design/fonts
+        includes: ["*.ttf"]
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.swipegallery
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: SwipeGallery
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "SwipeGallery shows your photos and videos one by one so you can sort them. Nothing leaves your phone."
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+    info:
+      path: SwipeGallery/Resources/Info.plist
+      properties:
+        UIAppFonts: [Unbounded.ttf, Rubik.ttf]
+        PHPhotoLibraryPreventAutomaticLimitedAccessAlert: true
+        CFBundleLocalizations: [en, ru]
+    postCompileScripts:
+      - name: SwiftLint
+        basedOnDependencyAnalysis: false
+        script: |
+          export PATH="/opt/homebrew/bin:$PATH"
+          if which swiftlint >/dev/null; then swiftlint --config "${SRCROOT}/.swiftlint.yml" "${SRCROOT}/SwipeGallery"; else echo "warning: SwiftLint not installed"; fi
+  SwipeGalleryTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [SwipeGalleryTests]
+    dependencies:
+      - target: SwipeGallery
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.swipegallery.tests
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+schemes:
+  SwipeGallery:
+    build:
+      targets:
+        SwipeGallery: all
+        SwipeGalleryTests: [test]
+    test:
+      targets: [SwipeGalleryTests]
+      gatherCoverageData: true

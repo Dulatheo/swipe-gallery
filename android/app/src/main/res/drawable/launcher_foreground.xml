@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App icon from design/reference-source/E-Style.dc.html (Android variant),
+     104-unit artwork centred in the 108dp adaptive canvas at 66% safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="20" android:translateY="20" android:scaleX="0.65" android:scaleY="0.65">
+        <path android:fillColor="#C6F432" android:pathData="M41,27h36a10,10 0 0 1 10,10v34a10,10 0 0 1 -10,10h-36a10,10 0 0 1 -10,-10v-34a10,10 0 0 1 10,-10z" />
+        <path android:fillColor="#FFFFFF" android:strokeColor="#C6F432" android:strokeWidth="3" android:pathData="M36,22h36a10,10 0 0 1 10,10v34a10,10 0 0 1 -10,10h-36a10,10 0 0 1 -10,-10v-34a10,10 0 0 1 10,-10z" />
+        <path android:fillColor="#FF7A45" android:pathData="M36,31h7a4,4 0 0 1 4,4v7a4,4 0 0 1 -4,4h-7a4,4 0 0 1 -4,-4v-7a4,4 0 0 1 4,-4z" />
+        <path android:fillColor="#22C55E" android:pathData="M55,31h7a4,4 0 0 1 4,4v7a4,4 0 0 1 -4,4h-7a4,4 0 0 1 -4,-4v-7a4,4 0 0 1 4,-4z" />
+        <path android:strokeColor="#1A1A1A" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M32,61h33M32,68h22" />
+    </group>
+</vector>

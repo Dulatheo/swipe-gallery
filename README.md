@@ -46,7 +46,7 @@ cd ios && xcodegen generate && open SwipeGallery.xcodeproj
 Тесты:
 
 ```bash
-cd ios && xcodebuild -scheme SwipeGallery -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test
+cd ios && xcodebuild -scheme SwipeGallery -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
 ```
 
 ### Android
@@ -63,12 +63,12 @@ cd android && ./gradlew assembleDebug
 cd android && ./gradlew testDebugUnitTest
 ```
 
-### Токены дизайна
+### Токены, строки, иконки
 
-После правки `design/tokens/design-tokens.json`:
+Источник правды — `design/tokens/`, `design/strings/`, `design/icons/`, `design/fonts/`. После правки перегенерируйте платформенный код (сгенерированные файлы руками не правим):
 
 ```bash
-python3 design/tools/gen_tokens.py
+python3 design/tools/generate.py
 ```
 
 ## Продуктовые решения

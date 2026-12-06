@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>E · Проверка перед удалением</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&amp;family=Rubik:wght@500;600;700&amp;family=Noto+Sans+JP:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; position: relative; overflow: hidden; background: {{t.backdrop}}; color: {{t.text}}; font-family: Rubik, 'Noto Sans JP', system-ui, sans-serif">
+
+<div aria-hidden="true" style="position: absolute; top: 14px; left: 18px; right: 18px; height: 60px; border-radius: 24px 24px 0 0; border: 2.5px solid {{t.ink}}; border-bottom: 0; background: {{t.peek}}; opacity: 0.6"></div>
+
+<div role="dialog" aria-label="Проверка перед удалением" style="position: absolute; top: 44px; left: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 10px 18px 30px; border-radius: 28px 28px 0 0; border: 2.5px solid {{t.ink}}; border-bottom: 0; background: {{t.bg}}; display: flex; flex-direction: column; gap: 14px">
+<div aria-hidden="true" style="align-self: center; width: 44px; height: 5px; border-radius: 3px; background: {{t.grab}}"></div>
+
+<div style="display: flex; align-items: flex-start; gap: 12px">
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+<h1 style="margin: 0; font-family: Unbounded, Rubik, sans-serif; font-size: 22px; line-height: 1.2; font-weight: 800">К удалению</h1>
+<sc-if value="{{ notSelecting }}" hint-placeholder-val="{{ true }}"><span style="height: 28px; padding: 0 10px; box-sizing: border-box; border-radius: 14px; border: 2px solid #1A1A1A; background: #FF7A45; color: #1A1A1A; font-size: 14px; font-weight: 700; display: flex; align-items: center">12</span></sc-if>
+</div>
+<sc-if value="{{ notSelecting }}" hint-placeholder-val="{{ true }}"><span style="font-size: 14px; font-weight: 600; color: {{t.muted}}">9 фото и 3 видео · освободится 186 МБ</span></sc-if>
+</div>
+<button onClick="{{ toggleSelecting }}" aria-pressed="{{ selecting }}" style="flex: none; height: 44px; padding: 0 14px; border-radius: 22px; border: 2px solid {{t.ink}}; background: {{selBtnBg}}; color: {{selBtnText}}; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; white-space: nowrap">{{ selBtnLabel }}</button>
+<button aria-label="Закрыть" style="flex: none; width: 44px; height: 44px; border-radius: 22px; border: 2px solid {{t.ink}}; background: {{t.surface}}; color: {{t.text}}; display: flex; align-items: center; justify-content: center; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+</button>
+</div>
+
+<div style="flex: 1; min-height: 0; overflow-y: auto; margin: 0 -4px; padding: 4px 4px 6px">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{ items }}" as="it" hint-placeholder-count="12">
+<button onClick="{{ it.toggle }}" aria-label="{{ it.label }}" aria-pressed="{{ it.sel }}" style="position: relative; display: block; width: 100%; padding: 0; aspect-ratio: 1 / 1; border-radius: 14px; border: 2px solid {{t.ink}}; overflow: hidden; background: {{it.bg}}; cursor: pointer">
+<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" aria-hidden="true" style="display: block">
+<circle cx="{{it.sx}}" cy="30" r="11" fill="{{it.sun}}"/>
+<path d="{{it.path}}" fill="{{it.hill}}"/>
+</svg>
+<sc-if value="{{ it.video }}" hint-placeholder-val="{{ false }}">
+<span style="position: absolute; left: 6px; bottom: 6px; height: 22px; padding: 0 7px; box-sizing: border-box; border-radius: 11px; border: 1.5px solid #1A1A1A; background: #FFFFFF; color: #1A1A1A; font-size: 11px; font-weight: 700; display: flex; align-items: center; gap: 3px">
+<svg width="8" height="8" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>{{ it.dur }}</span>
+</sc-if>
+<sc-if value="{{ selecting }}" hint-placeholder-val="{{ false }}">
+<span aria-hidden="true" style="position: absolute; inset: 0; background: {{it.shade}}"></span>
+<span aria-hidden="true" style="position: absolute; top: 50%; left: 50%; width: 38px; height: 38px; margin: -19px 0 0 -19px; box-sizing: border-box; border-radius: 19px; border: 2.5px solid {{it.ringBorder}}; background: {{it.ringBg}}; color: #1A1A1A; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.3)">
+<sc-if value="{{ it.sel }}" hint-placeholder-val="{{ false }}">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+</sc-if>
+</span>
+</sc-if>
+</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; gap: 12px; padding-right: 4px">
+<button disabled="{{ noneSel }}" style="opacity: {{ btnOpacity }}; flex: 1; min-width: 0; height: 58px; padding: 0 8px; border-radius: 18px; border: 2.5px solid #1A1A1A; background: #FF7A45; color: #1A1A1A; box-shadow: 4px 4px 0 {{t.ink}}; font: inherit; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"/></svg>
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ delLabel }}</span>
+</button>
+<button onClick="{{ keepAction }}" disabled="{{ noneSel }}" style="opacity: {{ btnOpacity }}; flex: 1; min-width: 0; height: 58px; padding: 0 8px; border-radius: 18px; border: 2.5px solid #1A1A1A; background: #22C55E; color: #1A1A1A; box-shadow: 4px 4px 0 {{t.ink}}; font: inherit; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+<span style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ keepLabel }}</span>
+</button>
+</div>
+<span style="text-align: center; font-size: 12px; font-weight: 600; color: {{t.muted}}">{{ footText }}</span>
+</div>
+</div>
+
+<sc-if value="{{ alert }}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; background: rgba(10,8,20,0.55); display: flex; align-items: center; justify-content: center; padding: 24px">
+<div role="alertdialog" aria-label="Оставить все 12?" style="width: 100%; max-width: 330px; box-sizing: border-box; padding: 22px; border-radius: 24px; border: 2.5px solid {{t.ink}}; background: {{t.surface}}; box-shadow: 6px 6px 0 {{t.ink}}; display: flex; flex-direction: column; gap: 14px">
+<div style="width: 52px; height: 52px; border-radius: 26px; border: 2.5px solid #1A1A1A; background: #22C55E; color: #1A1A1A; display: flex; align-items: center; justify-content: center">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+</div>
+<h2 style="margin: 0; font-family: Unbounded, Rubik, sans-serif; font-size: 20px; line-height: 1.25; font-weight: 800">Оставить все 12?</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.45; color: {{t.muted}}">Все фото и видео, которые вы собирались удалить, останутся в галерее. Они вернутся в разбор, и вы сможете решить заново.</p>
+<div style="display: flex; flex-direction: column; gap: 10px; padding-right: 4px; padding-top: 4px">
+<button onClick="{{ closeAlert }}" style="height: 54px; border-radius: 16px; border: 2.5px solid #1A1A1A; background: #22C55E; color: #1A1A1A; box-shadow: 4px 4px 0 {{t.ink}}; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Да, оставить все</button>
+<button onClick="{{ closeAlert }}" style="height: 54px; border-radius: 16px; border: 2.5px solid {{t.ink}}; background: transparent; color: {{t.text}}; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Отмена</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"showAlert":{"editor":"boolean","default":false},"selectMode":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const dark = this.props.dark ?? false;
+const s = this.state || {};
+const alert = s.alert ?? (this.props.showAlert ?? false);
+const t = dark
+? { bg: '#15131F', surface: '#221F30', text: '#F5F1E8', muted: '#BDB6C9', ink: '#F5F1E8', backdrop: '#07060B', peek: '#221F30', grab: '#5A5470' }
+: { bg: '#FFF6E6', surface: '#FFFFFF', text: '#1A1A1A', muted: '#5C554A', ink: '#1A1A1A', backdrop: '#5E574C', peek: '#FFF6E6', grab: '#B8AF9F' };
+const hills = ['M0 70 L30 45 L55 62 L80 40 L100 55 L100 100 L0 100 Z', 'M0 65 Q 30 50 55 62 T 100 58 L100 100 L0 100 Z', 'M0 75 L100 68 L100 100 L0 100 Z'];
+const pal = [
+['#9FC3E6', '#4F6B5A', '#FFFFFF'], ['#F2B585', '#5B4562', '#FFE3BD'], ['#BFE0F0', '#6FAE6A', '#FFF6D8'],
+['#3E5468', '#141C26', '#F2C46D'], ['#E9D3AE', '#8C6A78', '#FFFFFF'], ['#F4C79A', '#2E6F8E', '#FFE3BD'],
+['#C9DDF0', '#7E8FB0', '#FFFFFF'], ['#B9B4AA', '#5C554A', '#E5E0D6'], ['#7AA2C8', '#245B75', '#FFF6D8'],
+['#F2B585', '#3A3150', '#FFE3BD'], ['#9CCB8A', '#3B5A47', '#FFF6D8'], ['#E5E0D6', '#C9A27A', '#FFFFFF']
+];
+const vids = { 2: '0:24', 6: '1:12', 10: '0:08' };
+const selecting = s.selecting ?? (this.props.selectMode ?? false);
+const selected = s.selected ?? ((this.props.selectMode ?? false) ? [1, 4, 6, 9] : []);
+const n = selected.length;
+const toggleOne = (i) => {
+if (!selecting) return;
+const cur = this.state && this.state.selected ? this.state.selected : selected;
+this.setState({ selected: cur.includes(i) ? cur.filter((x) => x !== i) : cur.concat([i]) });
+};
+const items = pal.map((p, i) => {
+const sel = selected.includes(i);
+return {
+bg: p[0], hill: p[1], sun: p[2], sx: 30 + (i * 17) % 45, path: hills[i % 3], video: !!vids[i], dur: vids[i] || '',
+sel,
+label: (vids[i] ? 'Видео ' : 'Фото ') + (i + 1) + (selecting ? (sel ? ', выбрано' : ', не выбрано') : ''),
+shade: sel ? 'rgba(198,244,50,0.18)' : 'rgba(0,0,0,0.12)',
+ringBorder: sel ? '#1A1A1A' : '#FFFFFF',
+ringBg: sel ? '#C6F432' : 'rgba(26,26,26,0.28)',
+toggle: () => toggleOne(i)
+};
+});
+
+return {
+t,
+items,
+alert,
+selecting,
+notSelecting: !selecting,
+noneSel: selecting && n === 0,
+btnOpacity: selecting && n === 0 ? 0.45 : 1,
+selBtnLabel: selecting ? 'Отмена' : 'Выбрать',
+selBtnBg: selecting ? '#C6F432' : t.surface,
+selBtnText: selecting ? '#1A1A1A' : t.text,
+toggleSelecting: () => this.setState({ selecting: !selecting, selected: [] }),
+delLabel: selecting ? 'Удалить (' + n + ')' : 'Удалить все',
+keepLabel: selecting ? 'Оставить (' + n + ')' : 'Оставить',
+keepAction: () => { if (!selecting) this.setState({ alert: true }); },
+footText: selecting ? 'Оставленные вернутся в разбор, удаление телефон подтвердит отдельно' : 'Телефон ещё раз попросит подтвердить удаление',
+openAlert: () => this.setState({ alert: true }),
+closeAlert: () => this.setState({ alert: false })
+};
+}
+}
+</script>
+</body>
+</html>
