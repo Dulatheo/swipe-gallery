@@ -54,6 +54,8 @@ struct SGButton: View {
                 shadow: kind.hasShadow ? SGShadow.medium : nil
             )
             .opacity(isEnabled ? 1 : SGMotion.disabledOpacity)
+            // The outline kind has a clear fill, which takes no taps: the whole shape must.
+            .contentShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         }
         .buttonStyle(SGPressStyle())
     }

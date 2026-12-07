@@ -21,12 +21,6 @@ struct MainView: View {
             }
             .simultaneousGesture(DragGesture(minimumDistance: 0).onChanged { _ in stopHint() })
             .accessibilityHidden(covered)
-            if state.reviewVisible {
-                ReviewBackdrop().transition(.opacity)
-                ReviewRoute { makeReview { outcome in send(.reviewFinished(outcome)) } }
-                    .transition(.move(edge: .bottom))
-                    .zIndex(1)
-            }
             if let summary = state.done {
                 DoneView(summary: summary, note: L10n.Done.noteIos) { send(.doneClosed) }
                     .transition(.opacity)
@@ -46,7 +40,14 @@ struct MainView: View {
                 }
             }
         }
-        .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.9), value: state.reviewVisible)
+        // System sheet: native drag-to-dismiss, the main screen recedes behind it.
+        .sheet(isPresented: Binding(
+            get: { state.reviewVisible },
+            // Pulled down by the user; closing from inside the sheet already cleared the flag.
+            set: { if !$0, state.reviewVisible { send(.reviewFinished(.closed)) } }
+        )) {
+            ReviewRoute { makeReview { outcome in send(.reviewFinished(outcome)) } }
+        }
         .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: state.done)
         .task { await viewModel.onAction(.appeared) }
         .onChange(of: hintReady) { _ in startHintIfNeeded() }

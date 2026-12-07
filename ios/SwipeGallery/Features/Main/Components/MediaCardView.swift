@@ -22,6 +22,22 @@ struct MediaCardView: View {
     @State private var image: UIImage?
     @StateObject private var video = CardVideoPlayer()
 
+    /// Last images shown, by item id. The card underneath and the top card are separate views:
+    /// without this the top card starts empty and flashes the surface color for a frame
+    /// before the same image loads again.
+    private static let shown: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 6
+        return cache
+    }()
+
+    init(card: CardModel, loadImage: @escaping (String, CGSize) async -> UIImage?, controls: CardControls? = nil) {
+        self.card = card
+        self.loadImage = loadImage
+        self.controls = controls
+        _image = State(initialValue: Self.shown.object(forKey: card.id as NSString))
+    }
+
     private var isVideo: Bool { card.item.kind == .video }
 
     var body: some View {
@@ -64,7 +80,9 @@ struct MediaCardView: View {
             }
             .task(id: TaskKey(id: card.id, size: proxy.size)) {
                 let pixels = CGSize(width: proxy.size.width * displayScale, height: proxy.size.height * displayScale)
-                image = await loadImage(card.id, pixels)
+                guard let loaded = await loadImage(card.id, pixels), !Task.isCancelled else { return }
+                image = loaded
+                Self.shown.setObject(loaded, forKey: card.id as NSString)
             }
         }
     }
