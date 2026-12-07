@@ -15,7 +15,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -96,12 +98,20 @@ fun SgButton(
     ) {
         if (icon != null && iconPlacement == SgIconPlacement.Leading) ButtonIcon(icon, foreground)
         SgFontScaleCap {
+            // Like iOS minimumScaleFactor: a title that does not fit shrinks to 80 %, then ends with "…".
+            val base = SgTextStyle.Button.toTextStyle()
+            var shrink by remember(title) { mutableFloatStateOf(1f) }
             Text(
                 text = title,
-                style = SgTextStyle.Button.toTextStyle(),
+                style = base.copy(fontSize = base.fontSize * shrink),
                 color = foreground,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
+                onTextLayout = { layout ->
+                    if (layout.hasVisualOverflow && shrink > MIN_TITLE_SHRINK) {
+                        shrink = (shrink - TITLE_SHRINK_STEP).coerceAtLeast(MIN_TITLE_SHRINK)
+                    }
+                },
                 modifier = Modifier.weight(1f, fill = false)
             )
         }
@@ -137,3 +147,6 @@ fun SgWideButton(
         modifier = Modifier.fillMaxWidth().padding(end = SgShadow.Medium.x)
     )
 }
+
+private const val MIN_TITLE_SHRINK = 0.8f
+private const val TITLE_SHRINK_STEP = 0.05f

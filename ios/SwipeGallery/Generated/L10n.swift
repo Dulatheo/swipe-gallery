@@ -32,6 +32,8 @@ enum L10n {
         static func keepSelected(n: String) -> String { format("review.keepSelected", n) }
         static var footerDefault: String { text("review.footerDefault") }
         static var footerSelecting: String { text("review.footerSelecting") }
+        static var footerDefaultImmediate: String { text("review.footerDefaultImmediate") }
+        static var footerSelectingImmediate: String { text("review.footerSelectingImmediate") }
         static func summarySingle(items: String, size: String) -> String { format("review.summarySingle", items, size) }
         static var deleteFailed: String { text("review.deleteFailed") }
     }

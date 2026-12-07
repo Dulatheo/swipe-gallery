@@ -58,12 +58,25 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: app.swipegallery.tests
         IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+  SwipeGalleryUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [SwipeGalleryUITests]
+    dependencies:
+      - target: SwipeGallery
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.swipegallery.uitests
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        TEST_TARGET_NAME: SwipeGallery
 schemes:
   SwipeGallery:
     build:
       targets:
         SwipeGallery: all
         SwipeGalleryTests: [test]
+        SwipeGalleryUITests: [test]
     test:
-      targets: [SwipeGalleryTests]
+      targets: [SwipeGalleryTests, SwipeGalleryUITests]
       gatherCoverageData: true

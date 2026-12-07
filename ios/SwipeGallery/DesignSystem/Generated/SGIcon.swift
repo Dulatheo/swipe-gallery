@@ -20,5 +20,6 @@ enum SGIcon: String, CaseIterable {
     case trash = "trash"
     case undo = "undo"
 
-    var image: Image { Image(rawValue) }
+    /// Decorative: the control around the icon carries the label.
+    var image: Image { Image(decorative: rawValue) }
 }

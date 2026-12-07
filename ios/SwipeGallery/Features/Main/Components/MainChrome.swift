@@ -17,6 +17,7 @@ struct MainTopBar: View {
             .buttonStyle(SGPressStyle())
             .anchorPreference(key: AlbumButtonAnchorKey.self, value: .bounds) { $0 }
             .accessibilityLabel(L10n.A11y.pickAlbum(album: albumTitle))
+            .accessibilityIdentifier("albumButton")
             Spacer(minLength: 0)
             SGPill(fill: SGColor.lime, borderColor: SGColor.onAccent) {
                 Text(Formatters.size(freedBytes)).sgFont(SGTextStyle.chipNumber).fixedSize()
@@ -24,6 +25,7 @@ struct MainTopBar: View {
             }
             .foregroundStyle(SGColor.onAccent)
             .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("freedChip")
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
@@ -50,6 +52,7 @@ struct MainProgress: View {
                 .foregroundStyle(SGColor.textSecondary)
         }
         .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("progress")
     }
 }
 
@@ -66,9 +69,11 @@ struct MainBottomBar: View {
         HStack(spacing: SGSpacing.gap) {
             SGButton(title: L10n.Main.delete, kind: .delete, icon: .arrowLeft, action: onDelete)
                 .disabled(!enabled)
+                .accessibilityIdentifier("deleteButton")
             ConfirmButton(count: pendingCount, hint: hint, action: onConfirm)
             SGButton(title: L10n.Main.keep, kind: .keep, icon: .arrowRight, iconPlacement: .trailing, action: onKeep)
                 .disabled(!enabled)
+                .accessibilityIdentifier("keepButton")
         }
         .padding(.trailing, SGShadow.medium.x)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -102,6 +107,7 @@ struct ConfirmButton: View {
         }
         .buttonStyle(SGPressStyle())
         .accessibilityLabel(hasPending ? L10n.A11y.confirmDeletion(n: Formatters.count(count)) : L10n.A11y.confirmDeletionEmpty)
+        .accessibilityIdentifier("confirmButton")
     }
 
     private var hasPending: Bool { count >= 1 }

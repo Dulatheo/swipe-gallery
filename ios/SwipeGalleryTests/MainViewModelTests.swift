@@ -256,17 +256,27 @@ final class MainViewModelTests: XCTestCase {
         XCTAssertEqual(vm.state.current?.item.isFavorite, true, "refused change is put back")
     }
 
+    /// Lets other main-actor work run until `condition` holds; fails instead of hanging.
+    private func waitUntil(_ condition: () -> Bool, file: StaticString = #filePath, line: UInt = #line) async {
+        for _ in 0..<10_000 {
+            if condition() { return }
+            await Task.yield()
+        }
+        XCTFail("condition not met", file: file, line: line)
+    }
+
     func testOverlappingRefusedFavoriteEditsEndOnTheStoredValue() async {
         let favorites = GatedFavorites()
         let (vm, _) = makeViewModel(favorites: favorites)
         await vm.onAction(.appeared)
         let first = Task { await vm.onAction(.favoriteToggled) }   // asks for true
+        await waitUntil { favorites.waiting == 1 }  // tasks may start in any order
         let second = Task { await vm.onAction(.favoriteToggled) }  // asks for false
-        while favorites.waiting < 2 { await Task.yield() }
+        await waitUntil { favorites.waiting == 2 }
         XCTAssertEqual(vm.state.current?.item.isFavorite, false)
-        favorites.answer(false)
+        favorites.answer(request: true, saved: false)
         await first.value
-        favorites.answer(false)
+        favorites.answer(request: false, saved: false)
         await second.value
         XCTAssertEqual(vm.state.current?.item.isFavorite, false, "neither change was stored")
     }
@@ -276,11 +286,12 @@ final class MainViewModelTests: XCTestCase {
         let (vm, _) = makeViewModel(favorites: favorites)
         await vm.onAction(.appeared)
         let first = Task { await vm.onAction(.favoriteToggled) }   // true, stored
+        await waitUntil { favorites.waiting == 1 }  // tasks may start in any order
         let second = Task { await vm.onAction(.favoriteToggled) }  // false, refused
-        while favorites.waiting < 2 { await Task.yield() }
-        favorites.answer(true)
+        await waitUntil { favorites.waiting == 2 }
+        favorites.answer(request: true, saved: true)
         await first.value
-        favorites.answer(false)
+        favorites.answer(request: false, saved: false)
         await second.value
         XCTAssertEqual(vm.state.current?.item.isFavorite, true)
     }

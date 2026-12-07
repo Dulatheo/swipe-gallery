@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -246,7 +247,7 @@ private fun CardStack(
             onTap = { onAction(MainAction.Undo) },
             hint = hint,
             modifier =
-            Modifier.fillMaxSize().clearAndSetSemantics {
+            Modifier.fillMaxSize().testTag("card").clearAndSetSemantics {
                 contentDescription = label
                 stateDescription = value
                 role = Role.Button

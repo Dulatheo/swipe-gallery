@@ -20,6 +20,8 @@
     <string name="review_keep_selected">Оставить (%1$s)</string>
     <string name="review_footer_default">Телефон ещё раз попросит подтвердить удаление</string>
     <string name="review_footer_selecting">Оставленные вернутся в разбор, удаление телефон подтвердит отдельно</string>
+    <string name="review_footer_default_immediate">Удаляется сразу и насовсем: этот телефон не переспрашивает</string>
+    <string name="review_footer_selecting_immediate">Оставленные вернутся в разбор, удалённые исчезнут сразу и насовсем</string>
     <string name="review_summary_single">%1$s · освободится %2$s</string>
     <string name="review_delete_failed">Не получилось удалить. Попробуйте ещё раз.</string>
     <string name="keep_alert_title">Оставить все %1$s\?</string>

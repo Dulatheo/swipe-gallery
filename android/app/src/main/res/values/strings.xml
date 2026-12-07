@@ -20,6 +20,8 @@
     <string name="review_keep_selected">Keep (%1$s)</string>
     <string name="review_footer_default">Your phone will ask you to confirm the deletion</string>
     <string name="review_footer_selecting">Kept items go back to sorting; your phone confirms deletion separately</string>
+    <string name="review_footer_default_immediate">Deleted right away and for good: this phone does not ask again</string>
+    <string name="review_footer_selecting_immediate">Kept items go back to sorting; deleted ones are removed right away and for good</string>
     <string name="review_summary_single">%1$s · frees %2$s</string>
     <string name="review_delete_failed">Couldn’t delete. Please try again.</string>
     <string name="keep_alert_title">Keep all %1$s\?</string>

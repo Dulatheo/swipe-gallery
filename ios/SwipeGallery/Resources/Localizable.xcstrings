@@ -324,6 +324,40 @@
         }
       }
     },
+    "review.footerDefaultImmediate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleted right away and for good: this phone does not ask again"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Удаляется сразу и насовсем: этот телефон не переспрашивает"
+          }
+        }
+      }
+    },
+    "review.footerSelectingImmediate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kept items go back to sorting; deleted ones are removed right away and for good"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Оставленные вернутся в разбор, удалённые исчезнут сразу и насовсем"
+          }
+        }
+      }
+    },
     "review.summarySingle": {
       "extractionState": "manual",
       "localizations": {

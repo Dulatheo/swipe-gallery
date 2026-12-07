@@ -28,6 +28,8 @@ class MediaStoreDeleter(
     private val consent: UserConsentBridge,
     private val io: CoroutineDispatcher = Dispatchers.IO
 ) : MediaDeleter {
+    override val systemConfirms: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+
     override suspend fun delete(items: List<MediaItem>): DeletionResult = try {
         when {
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.R -> moveToTrash(items)

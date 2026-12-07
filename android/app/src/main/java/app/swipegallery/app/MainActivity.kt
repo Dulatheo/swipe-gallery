@@ -14,6 +14,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import app.swipegallery.app.demo.DemoHooks
 import app.swipegallery.designsystem.SgTheme
 import app.swipegallery.feature.root.RootRoute
 import app.swipegallery.feature.root.RootViewModel
@@ -23,7 +24,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val container = (application as SwipeGalleryApplication).container
+        val container = DemoHooks.container(intent, application) ?: (application as SwipeGalleryApplication).container
         hostConsentDialogs(container)
         val factory = viewModelFactory { initializer { RootViewModel(container.permission) } }
         val mainFactory = viewModelFactory { initializer { container.makeMainViewModel() } }

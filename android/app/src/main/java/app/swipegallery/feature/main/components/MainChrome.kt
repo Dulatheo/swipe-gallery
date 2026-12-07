@@ -31,6 +31,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -73,6 +74,7 @@ fun MainTopBar(albumTitle: String, freedBytes: Long, onAlbumTap: () -> Unit, onA
                     .clip(CircleShape)
                     .clickable(role = Role.Button, onClick = onAlbumTap)
                     .semantics(mergeDescendants = true) { contentDescription = albumLabel }
+                    .testTag("albumButton")
             ) {
                 Text(
                     albumTitle,
@@ -107,7 +109,10 @@ fun MainTopBar(albumTitle: String, freedBytes: Long, onAlbumTap: () -> Unit, onA
 fun MainProgress(decided: Int, total: Int, progress: Float) {
     val colors = SgTheme.colors
     val shape = RoundedCornerShape(SgRadius.Progress)
-    Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(SgSpacing.Small)) {
+    Column(
+        Modifier.semantics(mergeDescendants = true) {}.testTag("progress"),
+        verticalArrangement = Arrangement.spacedBy(SgSpacing.Small)
+    ) {
         Box(
             Modifier
                 .fillMaxWidth()
@@ -149,7 +154,7 @@ fun MainBottomBar(
             stringResource(R.string.main_delete),
             SgButtonKind.Delete,
             onDelete,
-            Modifier.weight(1f),
+            Modifier.weight(1f).testTag("deleteButton"),
             SgIcon.ArrowLeft,
             enabled = enabled
         )
@@ -158,7 +163,7 @@ fun MainBottomBar(
             stringResource(R.string.main_keep),
             SgButtonKind.Keep,
             onKeep,
-            Modifier.weight(1f),
+            Modifier.weight(1f).testTag("keepButton"),
             SgIcon.ArrowRight,
             SgIconPlacement.Trailing,
             enabled = enabled
@@ -207,7 +212,8 @@ private fun ConfirmButton(count: Int, onClick: () -> Unit, hint: HintFrame?) {
                 .matchParentSize()
                 .sgSurface(CircleShape, SgAccent.Lime, SgBorder.CircleButton, SgAccent.OnAccent, SgShadow.Medium, colors.ink)
                 .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
-                .semantics { contentDescription = label },
+                .semantics { contentDescription = label }
+                .testTag("confirmButton"),
             contentAlignment = Alignment.Center
         ) {
             Icon(painterResource(SgIcon.Check.res), null, tint = SgAccent.OnAccent, modifier = Modifier.size(SgSize.IconLarge))

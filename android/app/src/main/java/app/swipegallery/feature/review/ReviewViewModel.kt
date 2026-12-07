@@ -24,7 +24,7 @@ class ReviewViewModel(
     private val deleter: MediaDeleter,
     private val engine: DecisionEngine
 ) : ViewModel() {
-    private val _state = MutableStateFlow(ReviewUiState())
+    private val _state = MutableStateFlow(ReviewUiState(systemConfirms = deleter.systemConfirms))
     val state: StateFlow<ReviewUiState> = _state.asStateFlow()
 
     /** Actions run one at a time, in order. */

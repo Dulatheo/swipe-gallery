@@ -43,10 +43,20 @@ MVVM на обеих платформах: **View → ViewModel → Domain ← D
 cd ios && xcodegen generate && open SwipeGallery.xcodeproj
 ```
 
-Тесты:
+Тесты (юнит и UI; UI-тесты работают на демо-галерее, см. ниже):
 
 ```bash
 cd ios && xcodebuild -scheme SwipeGallery -destination 'platform=iOS Simulator,name=iPhone 18 Pro' test
+```
+
+Скриншоты всех экранов (светлая/тёмная, ru/en, крупный шрифт) и замер на 50 000 файлов запускаются по требованию:
+
+```bash
+cd ios && TEST_RUNNER_SG_SCREENSHOTS=1 xcodebuild -scheme SwipeGallery -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:SwipeGalleryUITests/ScreenshotTests -resultBundlePath build/shots.xcresult test
+```
+
+```bash
+cd ios && TEST_RUNNER_SG_PERF=1 xcodebuild -scheme SwipeGallery -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:SwipeGalleryUITests/LargeLibraryPerformanceTests test
 ```
 
 ### Android
@@ -57,10 +67,25 @@ cd ios && xcodebuild -scheme SwipeGallery -destination 'platform=iOS Simulator,n
 cd android && ./gradlew assembleDebug
 ```
 
-Тесты:
+Тесты (юнит; UI-тесты — на запущенном эмуляторе или устройстве):
 
 ```bash
 cd android && ./gradlew testDebugUnitTest
+```
+
+```bash
+cd android && ./gradlew connectedDebugAndroidTest
+```
+
+### Демо-галерея (только debug-сборки)
+
+Сгенерированные карточки вместо настоящих фото — для UI-тестов, скриншотов и проверки на больших объёмах. Настоящая галерея при этом не читается и не меняется.
+
+- iOS: аргументы запуска `-demo`, `-demoCount N`, `-demoPending N`, `-demoAccess full|limited|denied|notDetermined`, `-demoHint`, `-demoAlbums`, `-demoAppearance light|dark` (`ios/SwipeGallery/App/Demo/`).
+- Android: те же параметры как extras интента (`android/app/src/debug/java/app/swipegallery/app/demo/`):
+
+```bash
+adb shell am start -n app.swipegallery/.app.MainActivity --ez demo true --ei demoCount 50000
 ```
 
 ### Токены, строки, иконки

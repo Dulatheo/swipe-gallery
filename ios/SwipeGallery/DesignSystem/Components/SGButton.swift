@@ -38,6 +38,8 @@ struct SGButton: View {
                 Text(title)
                     .sgFont(SGTextStyle.button)
                     .lineLimit(1)
+                    // Large text: shrink a little before truncating ("Оставить" in a third of the width).
+                    .minimumScaleFactor(0.8)
                     .truncationMode(.tail)
                 if iconPlacement == .trailing { iconView }
             }

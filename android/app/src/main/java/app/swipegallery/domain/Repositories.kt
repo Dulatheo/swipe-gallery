@@ -58,6 +58,9 @@ interface Preferences {
 
 /** Deletes items through the platform, asking the user where the system requires it. */
 interface MediaDeleter {
+    /** False where the platform deletes without its own confirmation dialog (Android 8–9). */
+    val systemConfirms: Boolean
+
     suspend fun delete(items: List<MediaItem>): DeletionResult
 }
 

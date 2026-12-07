@@ -28,6 +28,8 @@
     "keepSelected": "Keep ({n})",
     "footerDefault": "Your phone will ask you to confirm the deletion",
     "footerSelecting": "Kept items go back to sorting; your phone confirms deletion separately",
+    "footerDefaultImmediate": "Deleted right away and for good: this phone does not ask again",
+    "footerSelectingImmediate": "Kept items go back to sorting; deleted ones are removed right away and for good",
     "summarySingle": "{items} · frees {size}",
     "deleteFailed": "Couldn’t delete. Please try again."
   },

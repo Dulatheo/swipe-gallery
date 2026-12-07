@@ -10,6 +10,8 @@ struct SGStatCard: View {
             Text(value).sgFont(SGTextStyle.statNumber).foregroundStyle(SGColor.text).lineLimit(1).minimumScaleFactor(0.6)
             Text(label).sgFont(SGTextStyle.small).foregroundStyle(SGColor.textSecondary)
         }
+        // Half the screen wide: at accessibility sizes the label broke mid-word ("освобожден-о").
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(.vertical, SGSpacing.gap)
         .padding(.horizontal, SGSpacing.inner)

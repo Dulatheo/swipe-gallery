@@ -90,6 +90,7 @@ private struct EndStateTitles: View {
                 .sgFont(titleStyle)
                 .foregroundStyle(SGColor.text)
                 .accessibilityAddTraits(.isHeader)
+                .dynamicTypeSize(...SGTypeScale.displayCap)
             Text(message)
                 .sgFont(SGTextStyle.body)
                 .foregroundStyle(SGColor.textSecondary)
