@@ -134,6 +134,7 @@ private struct ReviewHeader: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .avoidingWindowControls()
             Button(action: onToggleSelecting) {
                 Text(state.selecting ? L10n.Review.cancelSelect : L10n.Review.select)
                     .sgFont(SGTextStyle.button)

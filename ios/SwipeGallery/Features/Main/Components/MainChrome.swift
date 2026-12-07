@@ -27,6 +27,7 @@ struct MainTopBar: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("freedChip")
         }
+        .avoidingWindowControls()
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 }
