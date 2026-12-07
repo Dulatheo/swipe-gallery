@@ -7,6 +7,8 @@ final class DecisionEngine {
     struct UndoEntry: Equatable {
         let assetId: String
         let index: Int
+        /// The decision that was undone; tells the card which side to come back from.
+        let state: DecisionState
     }
 
     private let store: DecisionStoring
@@ -52,7 +54,7 @@ final class DecisionEngine {
     func decide(_ assetId: String, _ state: DecisionState, at index: Int) throws {
         try store.save(Decision(assetId: assetId, state: state, decidedAt: now()))
         set(assetId, state)
-        undoStack.append(UndoEntry(assetId: assetId, index: index))
+        undoStack.append(UndoEntry(assetId: assetId, index: index, state: state))
     }
 
     /// Reverts the last decision of this session. Returns it so the item can be shown again.

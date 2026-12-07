@@ -138,6 +138,7 @@ class MainViewModel(
 
     private suspend fun decide(action: MainAction.Swiped) {
         val current = _state.value.current?.takeIf { it.id == action.id } ?: return
+        _state.update { it.copy(returning = null) }
         catchingFailures { engine.decide(current.id, action.direction.decision, current.index) }.getOrElse {
             _state.update { it.copy(cardGeneration = it.cardGeneration + 1) }
             return
@@ -149,6 +150,8 @@ class MainViewModel(
     private suspend fun undo() {
         if (collection == null) return
         val entry = catchingFailures { engine.undo() }.getOrNull() ?: return
+        val from = if (entry.state == DecisionState.PendingDelete) SwipeDirection.Left else SwipeDirection.Right
+        _state.update { it.copy(returning = ReturningCard(entry.assetId, from)) }
         val index = indexOf(entry.assetId, near = entry.index)
         if (index != null) {
             queue?.rewind(index)

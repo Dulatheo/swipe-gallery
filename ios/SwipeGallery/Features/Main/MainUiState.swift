@@ -26,6 +26,8 @@ struct MainUiState: Equatable {
     var current: CardModel?
     var next: CardModel?
     var canUndo = false
+    /// The card brought back by undo slides in from the side it was swiped to.
+    var returning: ReturningCard?
     /// Videos play with sound once the user turned it on; resets with the session.
     var soundOn = false
     /// The heart in the info panel (iOS only).
@@ -39,6 +41,11 @@ struct MainUiState: Equatable {
     var done: DeletionSummary?
 
     var progress: Double { totalCount == 0 ? 0 : Double(decidedCount) / Double(totalCount) }
+}
+
+struct ReturningCard: Equatable {
+    let id: String
+    let from: SwipeDirection
 }
 
 enum SwipeDirection: Equatable {

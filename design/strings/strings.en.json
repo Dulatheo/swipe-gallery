@@ -57,13 +57,12 @@
   "a11y": {
     "pickAlbum": "Choose album: {album}",
     "closeMenu": "Close menu",
-    "photoUndo": "Photo from {date}. Tap to undo the last decision",
-    "videoUndo": "Video, {duration}. Tap to undo the last decision",
     "favorite": "Add to favorites",
     "unfavorite": "Remove from favorites",
     "mute": "Mute",
     "unmute": "Unmute",
     "close": "Close",
+    "undo": "Undo the last decision",
     "confirmDeletion": "Review and delete marked items: {n}",
     "confirmDeletionEmpty": "Review marked items and delete",
     "sheetLabel": "Review before deleting",
@@ -87,7 +86,7 @@
   "onboarding": {
     "title": "Sort your gallery with swipes",
     "swipe": "Left to delete, right to keep",
-    "undo": "Tap a photo to undo the last decision",
+    "undo": "The middle button brings back the previous one",
     "safe": "Nothing is deleted right away: you review everything first",
     "privacy": "Your photos and videos never leave your phone",
     "cta": "Allow photo access"

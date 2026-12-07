@@ -167,6 +167,7 @@ final class MainViewModel: ObservableObject {
 
     private func decide(_ id: String, _ direction: SwipeDirection) {
         guard let current = state.current, current.id == id else { return }
+        state.returning = nil
         do {
             try engine.decide(current.id, direction.decision, at: current.index)
             state.decidedCount += 1
@@ -179,6 +180,7 @@ final class MainViewModel: ObservableObject {
 
     private func undo() async {
         guard collection != nil, let entry = try? engine.undo() else { return }
+        state.returning = ReturningCard(id: entry.assetId, from: entry.state == .pendingDelete ? .left : .right)
         if let index = index(of: entry.assetId, near: entry.index) {
             queue?.rewind(to: index)
             state.decidedCount = max(0, state.decidedCount - 1)

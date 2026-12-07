@@ -67,7 +67,7 @@ class SwipeGalleryUiTest {
     // Sorting
 
     @Test
-    fun swipesDecideAndTapUndoes() {
+    fun swipesDecideAndUndoButtonUndoes() {
         launch("demoCount" to 10)
         waitForTag("card")
         waitForText(progress(0, 10))
@@ -77,7 +77,7 @@ class SwipeGalleryUiTest {
         compose.onNodeWithTag("card").performTouchInput { swipeLeft() }
         waitForText(progress(2, 10))
 
-        tap("card")
+        tap("undoButton")
         waitForText(progress(1, 10))
     }
 

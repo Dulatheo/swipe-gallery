@@ -62,7 +62,14 @@ struct MainView: View {
     private func content(hint: HintFrame?) -> some View {
         SGScreen {
             VStack(spacing: SGSpacing.gap) {
-                MainTopBar(albumTitle: state.album.title, freedBytes: state.freedBytes) { send(.albumButtonTapped) }
+                MainTopBar(
+                    albumTitle: state.album.title,
+                    freedBytes: state.freedBytes,
+                    pendingCount: state.pendingCount,
+                    hint: hint,
+                    onAlbumTap: { send(.albumButtonTapped) },
+                    onConfirm: { send(.confirmTapped) }
+                )
                 MainProgress(decided: state.decidedCount, total: state.totalCount, progress: state.progress)
                 switch state.phase {
                 case .finished:
@@ -82,12 +89,11 @@ struct MainView: View {
                         .padding(.trailing, SGShadow.large.x)
                         .padding(.bottom, SGShadow.large.y)
                     MainBottomBar(
-                        pendingCount: state.pendingCount,
                         enabled: state.current != nil,
-                        hint: hint,
+                        canUndo: state.canUndo,
                         onDelete: { command = .left },
-                        onKeep: { command = .right },
-                        onConfirm: { send(.confirmTapped) }
+                        onUndo: { send(.undo) },
+                        onKeep: { command = .right }
                     )
                 }
             }
@@ -122,7 +128,7 @@ struct MainView: View {
                 command: $command,
                 progress: $dragProgress,
                 onSwiped: { swiped(current.id, $0) },
-                onTap: { send(.undo) },
+                enterFrom: state.returning?.id == current.id ? state.returning?.from : nil,
                 hint: hint,
                 content: { MediaCardView(card: current, loadImage: viewModel.image(for:targetSize:), controls: controls) }
             )
@@ -130,7 +136,6 @@ struct MainView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(cardLabel(current))
             .accessibilityValue(cardValue(current))
-            .accessibilityAddTraits(.isButton)
             .accessibilityIdentifier("card")
             .accessibilityAction(named: L10n.A11y.deleteAction) { command = .left }
             .accessibilityAction(named: L10n.A11y.keepAction) { command = .right }
@@ -215,9 +220,9 @@ struct MainView: View {
     private func cardLabel(_ card: CardModel) -> String {
         switch card.item.kind {
         case .video:
-            return L10n.A11y.videoUndo(duration: Formatters.spokenDuration(card.item.duration))
+            return L10n.A11y.gridVideo(duration: Formatters.spokenDuration(card.item.duration))
         case .photo:
-            return L10n.A11y.photoUndo(date: card.item.createdAt.map { Formatters.dateTime($0) } ?? "")
+            return L10n.A11y.gridPhoto(date: card.item.createdAt.map { Formatters.dateTime($0) } ?? "")
         }
     }
 }

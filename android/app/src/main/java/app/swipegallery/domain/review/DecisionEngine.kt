@@ -15,7 +15,9 @@ class DecisionEngine(
 ) {
     data class UndoEntry(
         val assetId: Long,
-        val index: Int
+        val index: Int,
+        /** The decision that was undone; tells the card which side to come back from. */
+        val state: DecisionState
     )
 
     private val decisionMap = HashMap<Long, DecisionState>()
@@ -55,7 +57,7 @@ class DecisionEngine(
     suspend fun decide(assetId: Long, state: DecisionState, index: Int) {
         store.save(Decision(assetId, state, now()))
         put(assetId, state)
-        undoStack.addLast(UndoEntry(assetId, index))
+        undoStack.addLast(UndoEntry(assetId, index, state))
     }
 
     /** Reverts the last decision of this session. Returns it so the item can be shown again. */

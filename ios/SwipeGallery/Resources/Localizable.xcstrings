@@ -681,40 +681,6 @@
         }
       }
     },
-    "a11y.photoUndo": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Photo from %1$@. Tap to undo the last decision"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Фото от %1$@. Нажмите, чтобы вернуть предыдущее"
-          }
-        }
-      }
-    },
-    "a11y.videoUndo": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Video, %1$@. Tap to undo the last decision"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Видео, %1$@. Нажмите, чтобы вернуть предыдущее"
-          }
-        }
-      }
-    },
     "a11y.favorite": {
       "extractionState": "manual",
       "localizations": {
@@ -796,6 +762,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Закрыть"
+          }
+        }
+      }
+    },
+    "a11y.undo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo the last decision"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вернуть предыдущее"
           }
         }
       }
@@ -1099,13 +1082,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tap a photo to undo the last decision"
+            "value": "The middle button brings back the previous one"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Касание фото возвращает последнее решение"
+            "value": "Кнопка в центре возвращает предыдущее"
           }
         }
       }

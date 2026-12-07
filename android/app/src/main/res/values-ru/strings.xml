@@ -41,13 +41,12 @@
     <string name="done_deleted_single">удалено: %1$s</string>
     <string name="a11y_pick_album">Выбрать альбом: %1$s</string>
     <string name="a11y_close_menu">Закрыть меню</string>
-    <string name="a11y_photo_undo">Фото от %1$s. Нажмите, чтобы вернуть предыдущее</string>
-    <string name="a11y_video_undo">Видео, %1$s. Нажмите, чтобы вернуть предыдущее</string>
     <string name="a11y_favorite">В избранное</string>
     <string name="a11y_unfavorite">Убрать из избранного</string>
     <string name="a11y_mute">Выключить звук</string>
     <string name="a11y_unmute">Включить звук</string>
     <string name="a11y_close">Закрыть</string>
+    <string name="a11y_undo">Вернуть предыдущее</string>
     <string name="a11y_confirm_deletion">Проверить и удалить отмеченные: %1$s</string>
     <string name="a11y_confirm_deletion_empty">Проверить отмеченные и удалить</string>
     <string name="a11y_sheet_label">Проверка перед удалением</string>
@@ -71,7 +70,7 @@
     </plurals>
     <string name="onboarding_title">Разбери галерею свайпами</string>
     <string name="onboarding_swipe">Влево — удалить, вправо — оставить</string>
-    <string name="onboarding_undo">Касание фото возвращает последнее решение</string>
+    <string name="onboarding_undo">Кнопка в центре возвращает предыдущее</string>
     <string name="onboarding_safe">Ничего не удаляется сразу: вы проверите всё перед удалением</string>
     <string name="onboarding_privacy">Фото и видео не покидают телефон</string>
     <string name="onboarding_cta">Дать доступ к фото</string>

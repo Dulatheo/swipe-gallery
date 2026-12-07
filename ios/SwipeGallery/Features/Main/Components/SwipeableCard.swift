@@ -7,17 +7,38 @@ struct SwipeableCard<Content: View>: View {
     /// 0…1 drag progress towards the threshold, for the card underneath.
     @Binding var progress: CGFloat
     let onSwiped: (SwipeDirection) -> Void
-    /// Tap on the card; ignored while it is flying out so it cannot undo mid-swipe.
-    let onTap: () -> Void
+    /// Set when the card was brought back by undo: it slides in from that side.
+    let enterFrom: SwipeDirection?
     /// While the first-launch hint plays, it moves the card instead of the finger.
     var hint: HintFrame?
     @ViewBuilder let content: Content
 
     @State private var offset: CGFloat = 0
+    /// Extra offset in card widths while the card slides back in after an undo.
+    @State private var enterFraction: CGFloat
     @State private var flying = false
     /// Past the threshold: releasing now commits. Drives the threshold haptic.
     @State private var armed = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(
+        command: Binding<SwipeDirection?>,
+        progress: Binding<CGFloat>,
+        onSwiped: @escaping (SwipeDirection) -> Void,
+        enterFrom: SwipeDirection? = nil,
+        hint: HintFrame? = nil,
+        @ViewBuilder content: () -> Content
+    ) {
+        _command = command
+        _progress = progress
+        self.onSwiped = onSwiped
+        self.enterFrom = enterFrom
+        self.hint = hint
+        self.content = content()
+        _enterFraction = State(initialValue: enterFrom.map { $0 == .right ? Self.flyOutDistance : -Self.flyOutDistance } ?? 0)
+    }
+
+    private static var flyOutDistance: CGFloat { 1.5 }
 
     var body: some View {
         GeometryReader { proxy in
@@ -26,9 +47,9 @@ struct SwipeableCard<Content: View>: View {
                 .overlay { feedback(width: width) }
                 .sgCardFrame()
                 .rotationEffect(rotation(width: width), anchor: UnitPoint(x: 0.5, y: 1.1))
-                .offset(x: hint?.cardOffset ?? offset)
+                .offset(x: hint?.cardOffset ?? position(width: width))
                 .gesture(drag(width: width))
-                .onTapGesture { if !flying { onTap() } }
+                .onAppear(perform: slideIn)
                 .onChange(of: command) { direction in
                     guard let direction else { return }
                     command = nil
@@ -38,17 +59,30 @@ struct SwipeableCard<Content: View>: View {
         }
     }
 
+    /// Where the card is: the finger's offset plus what is left of the undo slide-in.
+    private func position(width: CGFloat) -> CGFloat { offset + enterFraction * width }
+
+    private func slideIn() {
+        guard enterFraction != 0 else { return }
+        guard !reduceMotion else {
+            enterFraction = 0
+            return
+        }
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.82)) { enterFraction = 0 }
+    }
+
     private func feedback(width: CGFloat) -> SwipeFeedback {
         if let hint { return SwipeFeedback(keep: hint.keepAmount, delete: hint.deleteAmount) }
         guard width > 0 else { return SwipeFeedback(keep: 0, delete: 0) }
-        let amount = min(1, Double(abs(offset) / (width * SGMotion.swipeThresholdFraction)))
-        return SwipeFeedback(keep: offset > 0 ? amount : 0, delete: offset < 0 ? amount : 0)
+        let x = position(width: width)
+        let amount = min(1, Double(abs(x) / (width * SGMotion.swipeThresholdFraction)))
+        return SwipeFeedback(keep: x > 0 ? amount : 0, delete: x < 0 ? amount : 0)
     }
 
     private func rotation(width: CGFloat) -> Angle {
         if let hint { return .degrees(hint.cardRotation) }
         guard width > 0, !reduceMotion else { return .zero }
-        return .degrees(Double(offset / width) * SGMotion.swipeMaxRotationDegrees)
+        return .degrees(Double(position(width: width) / width) * SGMotion.swipeMaxRotationDegrees)
     }
 
     private func drag(width: CGFloat) -> some Gesture {
@@ -87,7 +121,7 @@ struct SwipeableCard<Content: View>: View {
             onSwiped(direction)
             return
         }
-        let target = (direction == .right ? 1.5 : -1.5) * max(width, 1)
+        let target = (direction == .right ? Self.flyOutDistance : -Self.flyOutDistance) * max(width, 1)
         withAnimation(.easeIn(duration: 0.22)) {
             offset = target
             progress = 1

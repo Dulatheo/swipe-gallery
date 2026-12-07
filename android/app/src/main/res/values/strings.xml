@@ -41,13 +41,12 @@
     <string name="done_deleted_single">deleted: %1$s</string>
     <string name="a11y_pick_album">Choose album: %1$s</string>
     <string name="a11y_close_menu">Close menu</string>
-    <string name="a11y_photo_undo">Photo from %1$s. Tap to undo the last decision</string>
-    <string name="a11y_video_undo">Video, %1$s. Tap to undo the last decision</string>
     <string name="a11y_favorite">Add to favorites</string>
     <string name="a11y_unfavorite">Remove from favorites</string>
     <string name="a11y_mute">Mute</string>
     <string name="a11y_unmute">Unmute</string>
     <string name="a11y_close">Close</string>
+    <string name="a11y_undo">Undo the last decision</string>
     <string name="a11y_confirm_deletion">Review and delete marked items: %1$s</string>
     <string name="a11y_confirm_deletion_empty">Review marked items and delete</string>
     <string name="a11y_sheet_label">Review before deleting</string>
@@ -67,7 +66,7 @@
     </plurals>
     <string name="onboarding_title">Sort your gallery with swipes</string>
     <string name="onboarding_swipe">Left to delete, right to keep</string>
-    <string name="onboarding_undo">Tap a photo to undo the last decision</string>
+    <string name="onboarding_undo">The middle button brings back the previous one</string>
     <string name="onboarding_safe">Nothing is deleted right away: you review everything first</string>
     <string name="onboarding_privacy">Your photos and videos never leave your phone</string>
     <string name="onboarding_cta">Allow photo access</string>

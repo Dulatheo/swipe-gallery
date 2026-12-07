@@ -17,7 +17,7 @@ final class DecisionEngineTests: XCTestCase {
         let engine = DecisionEngine(store: store)
         try engine.decide("a", .keep, at: 0)
         try engine.decide("b", .pendingDelete, at: 1)
-        XCTAssertEqual(try engine.undo(), DecisionEngine.UndoEntry(assetId: "b", index: 1))
+        XCTAssertEqual(try engine.undo(), DecisionEngine.UndoEntry(assetId: "b", index: 1, state: .pendingDelete))
         XCTAssertEqual(try store.loadAll(), ["a": .keep])
         XCTAssertEqual(try engine.undo()?.assetId, "a")
         XCTAssertNil(try engine.undo())

@@ -1,10 +1,13 @@
 import SwiftUI
 
-/// Album button and "freed" chip.
+/// Album button, "freed" chip and the confirm (trash) button.
 struct MainTopBar: View {
     let albumTitle: String
     let freedBytes: Int64
+    let pendingCount: Int
+    var hint: HintFrame?
     let onAlbumTap: () -> Void
+    let onConfirm: () -> Void
 
     var body: some View {
         HStack(spacing: SGSpacing.medium) {
@@ -18,14 +21,18 @@ struct MainTopBar: View {
             .anchorPreference(key: AlbumButtonAnchorKey.self, value: .bounds) { $0 }
             .accessibilityLabel(L10n.A11y.pickAlbum(album: albumTitle))
             .accessibilityIdentifier("albumButton")
+            .layoutPriority(1)
             Spacer(minLength: 0)
-            SGPill(fill: SGColor.lime, borderColor: SGColor.onAccent) {
-                Text(Formatters.size(freedBytes)).sgFont(SGTextStyle.chipNumber).fixedSize()
-                Text(L10n.Main.freedLabel).sgFont(SGTextStyle.caption).lineLimit(1)
+            HStack(spacing: SGSpacing.small) {
+                SGPill(fill: SGColor.lime, borderColor: SGColor.onAccent) {
+                    Text(Formatters.size(freedBytes)).sgFont(SGTextStyle.chipNumber).fixedSize()
+                    Text(L10n.Main.freedLabel).sgFont(SGTextStyle.caption).lineLimit(1)
+                }
+                .foregroundStyle(SGColor.onAccent)
+                .accessibilityElement(children: .combine)
+                .accessibilityIdentifier("freedChip")
+                ConfirmButton(count: pendingCount, hint: hint, action: onConfirm)
             }
-            .foregroundStyle(SGColor.onAccent)
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("freedChip")
         }
         .avoidingWindowControls()
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -57,21 +64,21 @@ struct MainProgress: View {
     }
 }
 
-/// Delete, confirm (with pending counter) and Keep.
+/// Delete, undo and Keep.
 struct MainBottomBar: View {
-    let pendingCount: Int
     let enabled: Bool
-    var hint: HintFrame?
+    let canUndo: Bool
     let onDelete: () -> Void
+    let onUndo: () -> Void
     let onKeep: () -> Void
-    let onConfirm: () -> Void
 
     var body: some View {
         HStack(spacing: SGSpacing.gap) {
             SGButton(title: L10n.Main.delete, kind: .delete, icon: .arrowLeft, action: onDelete)
                 .disabled(!enabled)
                 .accessibilityIdentifier("deleteButton")
-            ConfirmButton(count: pendingCount, hint: hint, action: onConfirm)
+            UndoButton(action: onUndo)
+                .disabled(!canUndo)
             SGButton(title: L10n.Main.keep, kind: .keep, icon: .arrowRight, iconPlacement: .trailing, action: onKeep)
                 .disabled(!enabled)
                 .accessibilityIdentifier("keepButton")
@@ -81,7 +88,28 @@ struct MainBottomBar: View {
     }
 }
 
-/// Round lime button that opens the review sheet; shows the number of marked items.
+/// Round button that brings back the previous card.
+struct UndoButton: View {
+    let action: () -> Void
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        Button(action: action) {
+            SGIcon.undo.image
+                .resizable()
+                .frame(width: SGSize.iconLarge, height: SGSize.iconLarge)
+                .foregroundStyle(SGColor.text)
+                .frame(width: SGSize.confirmButton, height: SGSize.confirmButton)
+                .sgSurface(Circle(), fill: SGColor.surface, border: SGBorder.circleButton, shadow: SGShadow.medium)
+                .opacity(isEnabled ? 1 : SGMotion.disabledOpacity)
+        }
+        .buttonStyle(SGPressStyle())
+        .accessibilityLabel(L10n.A11y.undo)
+        .accessibilityIdentifier("undoButton")
+    }
+}
+
+/// Small red trash button that opens the review sheet; shows the number of marked items.
 struct ConfirmButton: View {
     let count: Int
     /// The hint pulses the button and sends a glow ring out of it.
@@ -90,18 +118,12 @@ struct ConfirmButton: View {
 
     var body: some View {
         Button(action: action) {
-            SGIcon.check.image
+            SGIcon.trash.image
                 .resizable()
-                .frame(width: SGSize.iconLarge, height: SGSize.iconLarge)
+                .frame(width: SGSize.icon, height: SGSize.icon)
                 .foregroundStyle(SGColor.onAccent)
-                .frame(width: SGSize.confirmButton, height: SGSize.confirmButton)
-                .sgSurface(
-                    Circle(),
-                    fill: SGColor.lime,
-                    border: SGBorder.circleButton,
-                    borderColor: SGColor.onAccent,
-                    shadow: SGShadow.medium
-                )
+                .frame(width: SGSize.iconButton, height: SGSize.iconButton)
+                .sgSurface(Circle(), fill: SGColor.delete, border: SGBorder.chip, borderColor: SGColor.onAccent)
                 .overlay(alignment: .topTrailing) { badge }
                 .background { glow }
                 .scaleEffect(hint?.buttonScale ?? 1)
@@ -131,10 +153,10 @@ struct ConfirmButton: View {
                 .foregroundStyle(SGColor.onAccent)
                 .lineLimit(1)
                 .fixedSize()
-                .padding(.horizontal, SGSpacing.small)
-                .frame(minWidth: SGSize.badge, minHeight: SGSize.badge)
-                .sgSurface(Capsule(), fill: SGColor.delete, border: SGBorder.chip, borderColor: SGColor.onAccent)
-                .offset(x: SGSpacing.medium, y: -SGSpacing.xsmall)
+                .padding(.horizontal, SGSpacing.xsmall)
+                .frame(minWidth: SGSize.badge * 0.8, minHeight: SGSize.badge * 0.8)
+                .sgSurface(Capsule(), fill: SGColor.lime, border: SGBorder.chip, borderColor: SGColor.onAccent)
+                .offset(x: SGSpacing.small, y: -SGSpacing.small)
                 .dynamicTypeSize(...DynamicTypeSize.large)
         }
     }
