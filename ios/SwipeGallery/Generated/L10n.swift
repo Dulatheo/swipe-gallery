@@ -61,13 +61,12 @@ enum L10n {
     enum A11y {
         static func pickAlbum(album: String) -> String { format("a11y.pickAlbum", album) }
         static var closeMenu: String { text("a11y.closeMenu") }
-        static func photoUndo(date: String) -> String { format("a11y.photoUndo", date) }
-        static func videoUndo(duration: String) -> String { format("a11y.videoUndo", duration) }
         static var favorite: String { text("a11y.favorite") }
         static var unfavorite: String { text("a11y.unfavorite") }
         static var mute: String { text("a11y.mute") }
         static var unmute: String { text("a11y.unmute") }
         static var close: String { text("a11y.close") }
+        static var undo: String { text("a11y.undo") }
         static func confirmDeletion(n: String) -> String { format("a11y.confirmDeletion", n) }
         static var confirmDeletionEmpty: String { text("a11y.confirmDeletionEmpty") }
         static var sheetLabel: String { text("a11y.sheetLabel") }

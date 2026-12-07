@@ -8,7 +8,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
@@ -75,7 +74,6 @@ fun SwipeableCard(
     onCommandConsumed: () -> Unit,
     onProgress: (Float) -> Unit,
     onSwiped: (SwipeDirection) -> Unit,
-    onTap: () -> Unit,
     modifier: Modifier = Modifier,
     /** While the first-launch hint plays, it moves the card instead of the finger. */
     hint: HintFrame? = null,
@@ -90,7 +88,6 @@ fun SwipeableCard(
     val velocityThreshold = with(LocalDensity.current) { SgMotion.SwipeVelocityThreshold.dp.toPx() }
     val currentOnSwiped by rememberUpdatedState(onSwiped)
     val currentOnProgress by rememberUpdatedState(onProgress)
-    val currentOnTap by rememberUpdatedState(onTap)
     val currentHint by rememberUpdatedState(hint)
 
     fun progressOf(x: Float) = (abs(x) / (width * SgMotion.SwipeThresholdFraction)).coerceIn(0f, 1f)
@@ -135,8 +132,7 @@ fun SwipeableCard(
                         else -> offset.value / width * SgMotion.SwipeMaxRotationDegrees
                     }
                 transformOrigin = TransformOrigin(0.5f, ROTATION_PIVOT_Y)
-            }.pointerInput(Unit) { detectTapGestures(onTap = { if (!flying) currentOnTap() }) }
-            .pointerInput(Unit) {
+            }.pointerInput(Unit) {
                 val tracker = VelocityTracker()
                 // Tracked synchronously: `offset.snapTo` runs in a coroutine and can lag behind a fast fling.
                 var dragX = 0f

@@ -37,7 +37,7 @@ final class SwipeGalleryUITests: XCTestCase {
 
     // MARK: - Sorting
 
-    func testSwipesDecideAndTapUndoes() {
+    func testSwipesDecideAndUndoButtonUndoes() {
         launch(["-demoCount", "10"])
         waitFor(card)
         waitForProgress("Sorted 0 of 10")
@@ -48,7 +48,7 @@ final class SwipeGalleryUITests: XCTestCase {
         waitForProgress("Sorted 2 of 10")
         XCTAssertEqual(confirm.label, "Review and delete marked items: 1")
 
-        card.tap()
+        app.buttons["undoButton"].tap()
         waitForProgress("Sorted 1 of 10")
         XCTAssertEqual(confirm.label, "Review marked items and delete")
     }

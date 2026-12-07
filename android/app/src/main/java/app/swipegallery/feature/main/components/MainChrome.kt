@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
@@ -49,6 +50,7 @@ import app.swipegallery.designsystem.components.SgPill
 import app.swipegallery.designsystem.generated.SgAccent
 import app.swipegallery.designsystem.generated.SgBorder
 import app.swipegallery.designsystem.generated.SgIcon
+import app.swipegallery.designsystem.generated.SgMotion
 import app.swipegallery.designsystem.generated.SgRadius
 import app.swipegallery.designsystem.generated.SgShadow
 import app.swipegallery.designsystem.generated.SgSize
@@ -59,9 +61,17 @@ import app.swipegallery.designsystem.toTextStyle
 import app.swipegallery.domain.format.Formatters
 import app.swipegallery.feature.common.sizeText
 
-/** Album button and "freed" chip. */
+/** Album button, "freed" chip and the confirm (trash) button. */
 @Composable
-fun MainTopBar(albumTitle: String, freedBytes: Long, onAlbumTap: () -> Unit, onAlbumBounds: (Rect) -> Unit) {
+fun MainTopBar(
+    albumTitle: String,
+    freedBytes: Long,
+    pendingCount: Int,
+    onAlbumTap: () -> Unit,
+    onAlbumBounds: (Rect) -> Unit,
+    onConfirm: () -> Unit,
+    hint: HintFrame? = null
+) {
     val colors = SgTheme.colors
     val albumLabel = stringResource(R.string.a11y_pick_album, albumTitle)
     SgFontScaleCap {
@@ -86,19 +96,22 @@ fun MainTopBar(albumTitle: String, freedBytes: Long, onAlbumTap: () -> Unit, onA
                 )
                 Icon(painterResource(SgIcon.ChevronDown.res), null, tint = colors.text, modifier = Modifier.size(SgSize.IconSmall))
             }
-            SgPill(Modifier.semantics(mergeDescendants = true) {}, fill = SgAccent.Lime, borderColor = SgAccent.OnAccent) {
-                Text(
-                    sizeText(freedBytes),
-                    style = SgTextStyle.ChipNumber.toTextStyle(),
-                    color = SgAccent.OnAccent,
-                    maxLines = 1
-                )
-                Text(
-                    stringResource(R.string.main_freed_label),
-                    style = SgTextStyle.Caption.toTextStyle(),
-                    color = SgAccent.OnAccent,
-                    maxLines = 1
-                )
+            Row(horizontalArrangement = Arrangement.spacedBy(SgSpacing.Small), verticalAlignment = Alignment.CenterVertically) {
+                SgPill(Modifier.semantics(mergeDescendants = true) {}, fill = SgAccent.Lime, borderColor = SgAccent.OnAccent) {
+                    Text(
+                        sizeText(freedBytes),
+                        style = SgTextStyle.ChipNumber.toTextStyle(),
+                        color = SgAccent.OnAccent,
+                        maxLines = 1
+                    )
+                    Text(
+                        stringResource(R.string.main_freed_label),
+                        style = SgTextStyle.Caption.toTextStyle(),
+                        color = SgAccent.OnAccent,
+                        maxLines = 1
+                    )
+                }
+                ConfirmButton(pendingCount, onConfirm, hint)
             }
         }
     }
@@ -135,16 +148,9 @@ fun MainProgress(decided: Int, total: Int, progress: Float) {
     }
 }
 
-/** Delete, confirm (with pending counter) and Keep. */
+/** Delete, undo and Keep. */
 @Composable
-fun MainBottomBar(
-    pendingCount: Int,
-    enabled: Boolean,
-    onDelete: () -> Unit,
-    onKeep: () -> Unit,
-    onConfirm: () -> Unit,
-    hint: HintFrame? = null
-) {
+fun MainBottomBar(enabled: Boolean, canUndo: Boolean, onDelete: () -> Unit, onUndo: () -> Unit, onKeep: () -> Unit) {
     Row(
         Modifier.padding(end = SgShadow.Medium.x),
         horizontalArrangement = Arrangement.spacedBy(SgSpacing.Gap),
@@ -158,7 +164,7 @@ fun MainBottomBar(
             SgIcon.ArrowLeft,
             enabled = enabled
         )
-        ConfirmButton(pendingCount, onConfirm, hint)
+        UndoButton(canUndo, onUndo)
         SgButton(
             stringResource(R.string.main_keep),
             SgButtonKind.Keep,
@@ -171,7 +177,30 @@ fun MainBottomBar(
     }
 }
 
-/** Round lime button that opens the review sheet; shows the number of marked items. */
+/** Round button that brings back the previous card. */
+@Composable
+private fun UndoButton(enabled: Boolean, onClick: () -> Unit) {
+    val colors = SgTheme.colors
+    val label = stringResource(R.string.a11y_undo)
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val press = if (pressed) SgShadow.Medium.x / 2 else 0.dp
+    Box(
+        Modifier
+            .size(SgSize.ConfirmButton)
+            .offset(x = press, y = press)
+            .alpha(if (enabled) 1f else SgMotion.DisabledOpacity)
+            .sgSurface(CircleShape, colors.surface, SgBorder.CircleButton, colors.ink, SgShadow.Medium, colors.ink)
+            .clickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label }
+            .testTag("undoButton"),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(painterResource(SgIcon.Undo.res), null, tint = colors.text, modifier = Modifier.size(SgSize.IconLarge))
+    }
+}
+
+/** Small red trash button that opens the review sheet; shows the number of marked items. */
 @Composable
 private fun ConfirmButton(count: Int, onClick: () -> Unit, hint: HintFrame?) {
     val colors = SgTheme.colors
@@ -186,7 +215,7 @@ private fun ConfirmButton(count: Int, onClick: () -> Unit, hint: HintFrame?) {
         }
     Box(
         Modifier
-            .size(SgSize.ConfirmButton)
+            .size(SgSize.IconButton)
             .offset(x = press, y = press)
             .graphicsLayer {
                 val scale = hint?.buttonScale ?: 1f
@@ -199,7 +228,7 @@ private fun ConfirmButton(count: Int, onClick: () -> Unit, hint: HintFrame?) {
             Box(
                 Modifier
                     .align(Alignment.Center)
-                    .requiredSize(SgSize.ConfirmButton + SgBorder.GlowRing * 2)
+                    .requiredSize(SgSize.IconButton + SgBorder.GlowRing * 2)
                     .graphicsLayer {
                         scaleX = hint.glowScale
                         scaleY = hint.glowScale
@@ -210,23 +239,24 @@ private fun ConfirmButton(count: Int, onClick: () -> Unit, hint: HintFrame?) {
         Box(
             Modifier
                 .matchParentSize()
-                .sgSurface(CircleShape, SgAccent.Lime, SgBorder.CircleButton, SgAccent.OnAccent, SgShadow.Medium, colors.ink)
+                .sgSurface(CircleShape, SgAccent.Delete, SgBorder.Chip, SgAccent.OnAccent)
+                .clip(CircleShape)
                 .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick)
                 .semantics { contentDescription = label }
                 .testTag("confirmButton"),
             contentAlignment = Alignment.Center
         ) {
-            Icon(painterResource(SgIcon.Check.res), null, tint = SgAccent.OnAccent, modifier = Modifier.size(SgSize.IconLarge))
+            Icon(painterResource(SgIcon.Trash.res), null, tint = SgAccent.OnAccent, modifier = Modifier.size(SgSize.Icon))
         }
         if (count > 0) {
             SgFontScaleCap(max = 1f) {
                 Box(
                     Modifier
                         .align(Alignment.TopEnd)
-                        .offset(x = SgSize.BadgeOffsetX, y = -SgSize.BadgeOffsetY)
-                        .defaultMinSize(minWidth = SgSize.Badge, minHeight = SgSize.Badge)
-                        .sgSurface(CircleShape, SgAccent.Delete, SgBorder.Chip, SgAccent.OnAccent)
-                        .padding(horizontal = SgSpacing.Small),
+                        .offset(x = SgSpacing.Small, y = -SgSpacing.Small)
+                        .defaultMinSize(minWidth = SgSize.Badge * 0.8f, minHeight = SgSize.Badge * 0.8f)
+                        .sgSurface(CircleShape, SgAccent.Lime, SgBorder.Chip, SgAccent.OnAccent)
+                        .padding(horizontal = SgSpacing.Xsmall),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(Formatters.count(count), style = SgTextStyle.Badge.toTextStyle(), color = SgAccent.OnAccent, maxLines = 1)

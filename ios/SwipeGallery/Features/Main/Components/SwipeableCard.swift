@@ -7,8 +7,6 @@ struct SwipeableCard<Content: View>: View {
     /// 0…1 drag progress towards the threshold, for the card underneath.
     @Binding var progress: CGFloat
     let onSwiped: (SwipeDirection) -> Void
-    /// Tap on the card; ignored while it is flying out so it cannot undo mid-swipe.
-    let onTap: () -> Void
     /// While the first-launch hint plays, it moves the card instead of the finger.
     var hint: HintFrame?
     @ViewBuilder let content: Content
@@ -28,7 +26,6 @@ struct SwipeableCard<Content: View>: View {
                 .rotationEffect(rotation(width: width), anchor: UnitPoint(x: 0.5, y: 1.1))
                 .offset(x: hint?.cardOffset ?? offset)
                 .gesture(drag(width: width))
-                .onTapGesture { if !flying { onTap() } }
                 .onChange(of: command) { direction in
                     guard let direction else { return }
                     command = nil

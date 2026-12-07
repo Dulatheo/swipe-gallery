@@ -30,12 +30,9 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.onClick
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.stateDescription
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -120,7 +117,15 @@ private fun MainContent(
     val covered = state.menuOpen || state.reviewVisible || state.done != null
     SgScreen {
         Column(Modifier.padding(top = SgSpacing.Gap), verticalArrangement = Arrangement.spacedBy(SgSpacing.Gap)) {
-            MainTopBar(albumTitle, state.freedBytes, { onAction(MainAction.AlbumButtonTapped) }, onAlbumBounds)
+            MainTopBar(
+                albumTitle = albumTitle,
+                freedBytes = state.freedBytes,
+                pendingCount = state.pendingCount,
+                onAlbumTap = { onAction(MainAction.AlbumButtonTapped) },
+                onAlbumBounds = onAlbumBounds,
+                onConfirm = { onAction(MainAction.ConfirmTapped) },
+                hint = hint
+            )
             MainProgress(state.decidedCount, state.totalCount, state.progress)
         }
         when (state.phase) {
@@ -150,12 +155,11 @@ private fun MainContent(
                     if (hint != null) HintFinger(hint, Modifier.align(BiasAlignment(0f, HINT_FINGER_BIAS)))
                 }
                 MainBottomBar(
-                    pendingCount = state.pendingCount,
                     enabled = state.current != null,
+                    canUndo = state.canUndo,
                     onDelete = { command = SwipeDirection.Left },
-                    onKeep = { command = SwipeDirection.Right },
-                    onConfirm = { onAction(MainAction.ConfirmTapped) },
-                    hint = hint
+                    onUndo = { onAction(MainAction.Undo) },
+                    onKeep = { command = SwipeDirection.Right }
                 )
             }
         }
@@ -244,17 +248,11 @@ private fun CardStack(
                 dragProgress = 0f
                 onAction(MainAction.Swiped(current.id, direction))
             },
-            onTap = { onAction(MainAction.Undo) },
             hint = hint,
             modifier =
             Modifier.fillMaxSize().testTag("card").clearAndSetSemantics {
                 contentDescription = label
                 stateDescription = value
-                role = Role.Button
-                onClick {
-                    onAction(MainAction.Undo)
-                    true
-                }
                 customActions = actions
             }
         ) { MediaCard(current, controls = controls) }
@@ -311,8 +309,8 @@ private fun cardValue(card: CardModel): String {
 
 @Composable
 private fun cardLabel(card: CardModel): String = when (card.item.kind) {
-    MediaKind.Video -> stringResource(R.string.a11y_video_undo, Formatters.spokenDuration(card.item.durationMillis))
-    MediaKind.Photo -> stringResource(R.string.a11y_photo_undo, card.item.createdAtMillis?.let(Formatters::dateTime).orEmpty())
+    MediaKind.Video -> stringResource(R.string.a11y_grid_video, Formatters.spokenDuration(card.item.durationMillis))
+    MediaKind.Photo -> stringResource(R.string.a11y_grid_photo, card.item.createdAtMillis?.let(Formatters::dateTime).orEmpty())
 }
 
 @Composable
