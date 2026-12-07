@@ -7,7 +7,9 @@
 | Минимальная ОС | iOS 16 | Android 8.0 (API 26) |
 | SDK сборки | Xcode 26+ (требование App Store с 28.04.2026) | compile/target SDK 36 (требование Google Play с 31.08.2026) |
 | Иконка | `ios/SwipeGallery/Resources/AppIcon.xcassets` (светлая, тёмная, тонированная) | `res/mipmap-*` (adaptive + monochrome), для Play — `design/icon/play-store-icon-512.png` |
-| Политика конфиденциальности | [docs/PRIVACY.md](PRIVACY.md) | то же |
+| Privacy Policy URL | https://dulatheo.github.io/swipegallery/privacy | то же |
+| Terms of Use (EULA) | https://dulatheo.github.io/swipegallery/terms | то же |
+| Support URL | https://dulatheo.github.io/swipegallery/support | то же (Website / email: d.yessilbayev@gmail.com) |
 
 Пакет Kotlin-кода и `namespace` остались `app.swipegallery`: на Android они не связаны с `applicationId`.
 
@@ -15,7 +17,7 @@
 
 ## Что сделать до первой отправки
 
-1. Вписать контактный email в [docs/PRIVACY.md](PRIVACY.md) (сейчас `CONTACT_EMAIL`) и закоммитить. Ссылка на политику для сторов: `https://github.com/Dulatheo/swipe-gallery/blob/main/docs/PRIVACY.md` (или GitHub Pages).
+1. Страницы политики, условий и поддержки лежат в репозитории [Dulatheo.github.io](https://github.com/Dulatheo/Dulatheo.github.io), папка `swipegallery/`. Политика открывается и из приложения (онбординг, меню альбомов); если адрес поменяется, обновите `PrivacyPolicyLink` на обеих платформах.
 2. iOS: в Xcode выбрать команду (Signing & Capabilities → Team) или задать `DEVELOPMENT_TEAM` в `ios/project.yml`; в App Store Connect создать приложение с Bundle ID `com.swipe-gallery.app`.
 3. Android: создать ключ загрузки и `android/keystore.properties` (ниже); в Play Console создать приложение, включить Play App Signing.
 

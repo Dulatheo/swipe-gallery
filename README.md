@@ -100,7 +100,7 @@ python3 design/tools/generate.py
 
 ## Релиз
 
-Bundle ID iOS — `com.swipe-gallery.app`, applicationId Android — `com.swipe.gallery.app`. Подпись, сборка для сторов, ответы на анкеты App Store Connect и Play Console, тексты для сторов — в [docs/RELEASE.md](docs/RELEASE.md). Политика конфиденциальности — [docs/PRIVACY.md](docs/PRIVACY.md).
+Bundle ID iOS — `com.swipe-gallery.app`, applicationId Android — `com.swipe.gallery.app`. Подпись, сборка для сторов, ответы на анкеты App Store Connect и Play Console, тексты для сторов — в [docs/RELEASE.md](docs/RELEASE.md). Политика конфиденциальности, условия использования и поддержка — на [dulatheo.github.io/swipegallery](https://dulatheo.github.io/swipegallery/support) (репозиторий [Dulatheo.github.io](https://github.com/Dulatheo/Dulatheo.github.io), папка `swipegallery/`).
 
 ## Продуктовые решения
 

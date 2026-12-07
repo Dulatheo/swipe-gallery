@@ -8,7 +8,7 @@ import app.swipegallery.R
 import app.swipegallery.designsystem.components.SgTextLink
 
 /** App Store and Google Play require the privacy policy to be reachable inside the app. */
-const val PRIVACY_POLICY_URL = "https://github.com/Dulatheo/swipe-gallery/blob/main/docs/PRIVACY.md"
+const val PRIVACY_POLICY_URL = "https://dulatheo.github.io/swipegallery/privacy"
 
 /** Opens the privacy policy in the browser. */
 @Composable

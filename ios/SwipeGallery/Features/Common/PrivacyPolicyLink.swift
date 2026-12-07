@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Opens the privacy policy in the browser. App Store and Google Play require it to be reachable inside the app.
 struct PrivacyPolicyLink: View {
-    static let address = "https://github.com/Dulatheo/swipe-gallery/blob/main/docs/PRIVACY.md"
+    static let address = "https://dulatheo.github.io/swipegallery/privacy"
 
     @Environment(\.openURL) private var openURL
 
