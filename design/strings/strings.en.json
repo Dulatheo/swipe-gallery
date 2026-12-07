@@ -3,6 +3,9 @@
   "album": {
     "all": "All photos"
   },
+  "links": {
+    "privacyPolicy": "Privacy policy"
+  },
   "main": {
     "freedLabel": "freed",
     "progress": "Sorted {done} of {total}",

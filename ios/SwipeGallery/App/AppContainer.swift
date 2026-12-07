@@ -60,7 +60,7 @@ final class AppContainer {
         do {
             return try SQLiteDecisionStore(url: SQLiteDecisionStore.defaultURL())
         } catch {
-            Logger(subsystem: "app.swipegallery", category: "storage")
+            Logger(subsystem: "com.swipe-gallery.app", category: "storage")
                 .error("Decision database unavailable, decisions will not persist: \(String(describing: error))")
             return InMemoryDecisionStore()
         }

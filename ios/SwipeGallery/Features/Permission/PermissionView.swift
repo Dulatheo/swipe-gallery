@@ -29,11 +29,7 @@ struct PermissionView: View {
                 },
                 badge: { SGBadgeCircle(icon: .photos) },
                 extra: {
-                    Button(L10n.Permission.openSettings) { send(.openSettings) }
-                        .sgFont(SGTextStyle.button)
-                        .foregroundStyle(SGColor.text)
-                        .underline()
-                        .frame(minHeight: SGSize.touchMin)
+                    SGTextLink(title: L10n.Permission.openSettings) { send(.openSettings) }
                 }
             )
         }

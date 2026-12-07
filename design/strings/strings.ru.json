@@ -3,6 +3,9 @@
   "album": {
     "all": "Все фото"
   },
+  "links": {
+    "privacyPolicy": "Политика конфиденциальности"
+  },
   "main": {
     "freedLabel": "освобождено",
     "progress": "Разобрано {done} из {total}",

@@ -133,6 +133,7 @@ object SgSize {
     val HintFingerShadowY = 4.dp
     val TrackerHeight = 4.dp
     val AlertMaxWidth = 330.dp
+    val MaxContentWidth = 480.dp
     val Icon = 20.dp
     val IconLarge = 28.dp
     val IconMedium = 24.dp

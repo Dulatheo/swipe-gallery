@@ -59,6 +59,7 @@ import app.swipegallery.designsystem.toTextStyle
 import app.swipegallery.domain.format.Formatters
 import app.swipegallery.domain.model.Album
 import app.swipegallery.domain.model.AlbumRef
+import app.swipegallery.feature.common.PrivacyPolicyLink
 
 private const val MENU_IN_SCALE = 0.92f
 private const val MENU_IN_MILLIS = 160
@@ -112,6 +113,7 @@ fun AlbumMenu(
             albums.forEach { album ->
                 AlbumRow(album, title(album.ref), album.ref == selected) { onSelect(album.ref) }
             }
+            PrivacyPolicyLink(Modifier.align(Alignment.CenterHorizontally))
         }
     }
 }

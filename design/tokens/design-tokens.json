@@ -239,6 +239,7 @@
       "hintFingerShadowY": 4,
       "trackerHeight": 4,
       "alertMaxWidth": 330,
+      "maxContentWidth": 480,
       "icon": 20,
       "iconLarge": 28,
       "iconMedium": 24,

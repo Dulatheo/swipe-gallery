@@ -7,6 +7,9 @@ enum L10n {
     enum Album {
         static var all: String { text("album.all") }
     }
+    enum Links {
+        static var privacyPolicy: String { text("links.privacyPolicy") }
+    }
     enum Main {
         static var freedLabel: String { text("main.freedLabel") }
         static func progress(done: String, total: String) -> String { format("main.progress", done, total) }
