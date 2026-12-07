@@ -4,15 +4,47 @@
     "CFBundleDisplayName" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Swipe & Clean" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Swipe & Clean" } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe & Clean"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe & Clean"
+          }
+        }
+      }
+    },
+    "CFBundleName" : {
+      "comment" : "Bundle name",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "SwipeGallery"
+          }
+        }
       }
     },
     "NSPhotoLibraryUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "Swipe & Clean shows your photos and videos one by one so you can sort them, mark favorites and delete the ones you don't need. Nothing leaves your phone." } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Swipe & Clean показывает фото и видео по одному, чтобы вы могли их разобрать, отметить избранное и удалить ненужное. Ничего не покидает телефон." } }
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe & Clean shows your photos and videos one by one so you can sort them, mark favorites and delete the ones you don't need. Nothing leaves your phone."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Swipe & Clean показывает фото и видео по одному, чтобы вы могли их разобрать, отметить избранное и удалить ненужное. Ничего не покидает телефон."
+          }
+        }
       }
     }
   },
