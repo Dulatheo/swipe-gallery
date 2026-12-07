@@ -73,7 +73,10 @@ struct MediaCardView: View {
                 }
                 InfoPanel(
                     card: card,
-                    progress: isVideo && controls != nil ? video.progress : nil,
+                    // Shown at 0 before the item loads, as before, so the panel does not change height.
+                    playback: isVideo && controls != nil
+                        ? Playback(video: video, playing: controls?.playing == true && video.player != nil)
+                        : nil,
                     onToggleFavorite: controls?.showsFavorite == true ? controls?.onToggleFavorite : nil
                 )
                 .padding(SGSpacing.infoPanelInset)
@@ -97,8 +100,8 @@ struct MediaCardView: View {
 /// always on a light panel in both themes.
 private struct InfoPanel: View {
     let card: CardModel
-    /// Playback position of the playing video, nil otherwise.
-    let progress: Double?
+    /// The playing video, nil otherwise.
+    let playback: Playback?
     /// Nil hides the heart (the card underneath, or no favorites on the platform).
     let onToggleFavorite: (() -> Void)?
 
@@ -111,7 +114,7 @@ private struct InfoPanel: View {
                 Text(meta)
                     .sgFont(SGTextStyle.small)
                     .foregroundStyle(SGColor.infoPanelTextSecondary)
-                if let progress { PlaybackBar(progress: progress).padding(.top, SGSpacing.xsmall) }
+                if let playback { PlaybackBar(playback: playback).padding(.top, SGSpacing.xsmall) }
             }
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -141,14 +144,24 @@ private struct InfoPanel: View {
     }
 }
 
+/// The top card's video player and whether it is playing (paused while the card is covered).
+private struct Playback {
+    let video: CardVideoPlayer
+    let playing: Bool
+}
+
+/// Redrawn every display frame while playing, so it moves smoothly even on a two-second video.
 private struct PlaybackBar: View {
-    let progress: Double
+    let playback: Playback
 
     var body: some View {
-        GeometryReader { proxy in
-            Rectangle()
-                .fill(SGColor.infoPanelText)
-                .frame(width: proxy.size.width * progress)
+        TimelineView(.animation(paused: !playback.playing)) { _ in
+            let progress = playback.video.currentProgress
+            GeometryReader { proxy in
+                Rectangle()
+                    .fill(SGColor.infoPanelText)
+                    .frame(width: proxy.size.width * progress)
+            }
         }
         .frame(height: SGSize.trackerHeight)
         .background(SGColor.infoPanelTrack)
