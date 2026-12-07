@@ -30,7 +30,7 @@ class DecisionEngineTest {
         val engine = DecisionEngine(store)
         engine.decide(1, Keep, 0)
         engine.decide(2, PendingDelete, 1)
-        assertEquals(DecisionEngine.UndoEntry(2, 1), engine.undo())
+        assertEquals(DecisionEngine.UndoEntry(2, 1, PendingDelete), engine.undo())
         assertEquals(mapOf(1L to Keep), store.decisions)
         assertEquals(0, engine.pendingCount)
         assertEquals(1L, engine.undo()?.assetId)

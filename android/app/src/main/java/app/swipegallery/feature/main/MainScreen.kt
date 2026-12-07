@@ -244,6 +244,7 @@ private fun CardStack(
             command = command,
             onCommandConsumed = { setCommand(null) },
             onProgress = { dragProgress = it },
+            enterFrom = state.returning?.takeIf { it.id == current.id }?.from,
             onSwiped = { direction ->
                 dragProgress = 0f
                 onAction(MainAction.Swiped(current.id, direction))

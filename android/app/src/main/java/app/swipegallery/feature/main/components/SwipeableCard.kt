@@ -63,6 +63,7 @@ private const val FLY_OUT_DISTANCE = 1.5f
 private const val FLY_OUT_MILLIS = 220
 private const val ROTATION_PIVOT_Y = 1.1f
 private const val STAMP_ANGLE = 10f
+private const val ENTER_DAMPING = 0.82f
 
 /**
  * The top card: follows the finger, tilts, shows the keep / delete layer and stamp,
@@ -75,6 +76,8 @@ fun SwipeableCard(
     onProgress: (Float) -> Unit,
     onSwiped: (SwipeDirection) -> Unit,
     modifier: Modifier = Modifier,
+    /** Set when the card was brought back by undo: it slides in from that side. */
+    enterFrom: SwipeDirection? = null,
     /** While the first-launch hint plays, it moves the card instead of the finger. */
     hint: HintFrame? = null,
     content: @Composable BoxScope.() -> Unit
@@ -82,6 +85,17 @@ fun SwipeableCard(
     val reduceMotion = rememberReduceMotion()
     val scope = rememberCoroutineScope()
     val offset = remember { Animatable(0f) }
+    // Extra offset in card widths while the card slides back in after an undo.
+    val enter = remember {
+        Animatable(
+            when {
+                reduceMotion -> 0f
+                enterFrom == SwipeDirection.Right -> FLY_OUT_DISTANCE
+                enterFrom == SwipeDirection.Left -> -FLY_OUT_DISTANCE
+                else -> 0f
+            }
+        )
+    }
     var flying by remember { mutableStateOf(false) }
     var width by remember { mutableFloatStateOf(1f) }
     val view = LocalView.current
@@ -89,6 +103,9 @@ fun SwipeableCard(
     val currentOnSwiped by rememberUpdatedState(onSwiped)
     val currentOnProgress by rememberUpdatedState(onProgress)
     val currentHint by rememberUpdatedState(hint)
+
+    // Where the card is: the finger's offset plus what is left of the undo slide-in.
+    fun position() = offset.value + enter.value * width
 
     fun progressOf(x: Float) = (abs(x) / (width * SgMotion.SwipeThresholdFraction)).coerceIn(0f, 1f)
 
@@ -113,6 +130,12 @@ fun SwipeableCard(
         }
     }
 
+    LaunchedEffect(Unit) {
+        if (enter.value != 0f) {
+            enter.animateTo(0f, spring(dampingRatio = ENTER_DAMPING, stiffness = Spring.StiffnessMediumLow))
+        }
+    }
+
     LaunchedEffect(command) {
         val direction = command ?: return@LaunchedEffect
         onCommandConsumed()
@@ -124,12 +147,12 @@ fun SwipeableCard(
             .onSizeChanged { width = it.width.coerceAtLeast(1).toFloat() }
             .graphicsLayer {
                 val hinted = currentHint
-                translationX = hinted?.cardOffset?.dp?.toPx() ?: offset.value
+                translationX = hinted?.cardOffset?.dp?.toPx() ?: position()
                 rotationZ =
                     when {
                         hinted != null -> hinted.cardRotation
                         reduceMotion -> 0f
-                        else -> offset.value / width * SgMotion.SwipeMaxRotationDegrees
+                        else -> position() / width * SgMotion.SwipeMaxRotationDegrees
                     }
                 transformOrigin = TransformOrigin(0.5f, ROTATION_PIVOT_Y)
             }.pointerInput(Unit) {
@@ -141,8 +164,16 @@ fun SwipeableCard(
                 detectHorizontalDragGestures(
                     onDragStart = {
                         tracker.resetTracking()
-                        dragX = offset.value
+                        // Caught mid slide-in: the finger takes the card from where it is.
+                        dragX = position()
                         armed = false
+                        if (enter.value != 0f) {
+                            val from = dragX
+                            scope.launch {
+                                enter.snapTo(0f)
+                                offset.snapTo(from)
+                            }
+                        }
                     },
                     onDragEnd = {
                         if (flying) return@detectHorizontalDragGestures
@@ -175,8 +206,8 @@ fun SwipeableCard(
         CardFrame(Modifier.fillMaxSize()) {
             content()
             SwipeFeedback(
-                keep = { currentHint?.keepAmount ?: if (offset.value > 0f) progressOf(offset.value) else 0f },
-                delete = { currentHint?.deleteAmount ?: if (offset.value < 0f) progressOf(offset.value) else 0f }
+                keep = { currentHint?.keepAmount ?: position().let { if (it > 0f) progressOf(it) else 0f } },
+                delete = { currentHint?.deleteAmount ?: position().let { if (it < 0f) progressOf(it) else 0f } }
             )
         }
     }

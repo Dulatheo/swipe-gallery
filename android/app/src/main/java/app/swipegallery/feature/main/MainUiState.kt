@@ -32,6 +32,8 @@ data class MainUiState(
     val current: CardModel? = null,
     val next: CardModel? = null,
     val canUndo: Boolean = false,
+    /** The card brought back by undo slides in from the side it was swiped to. */
+    val returning: ReturningCard? = null,
     /** Videos play with sound once the user turned it on; resets with the session. */
     val soundOn: Boolean = false,
     /** The swipe hint should play on the current card (first launch only). */
@@ -48,6 +50,8 @@ data class MainUiState(
 
     val progress: Float get() = if (totalCount == 0) 0f else decidedCount.toFloat() / totalCount
 }
+
+data class ReturningCard(val id: Long, val from: SwipeDirection)
 
 enum class SwipeDirection(
     val decision: DecisionState

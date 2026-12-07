@@ -128,6 +128,7 @@ struct MainView: View {
                 command: $command,
                 progress: $dragProgress,
                 onSwiped: { swiped(current.id, $0) },
+                enterFrom: state.returning?.id == current.id ? state.returning?.from : nil,
                 hint: hint,
                 content: { MediaCardView(card: current, loadImage: viewModel.image(for:targetSize:), controls: controls) }
             )
