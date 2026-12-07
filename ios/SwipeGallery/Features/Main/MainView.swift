@@ -130,6 +130,7 @@ struct MainView: View {
             .accessibilityLabel(cardLabel(current))
             .accessibilityValue(cardValue(current))
             .accessibilityAddTraits(.isButton)
+            .accessibilityIdentifier("card")
             .accessibilityAction(named: L10n.A11y.deleteAction) { command = .left }
             .accessibilityAction(named: L10n.A11y.keepAction) { command = .right }
             .accessibilityActions { extraActions(current) }

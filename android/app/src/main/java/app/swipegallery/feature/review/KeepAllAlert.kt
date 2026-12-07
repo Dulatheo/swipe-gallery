@@ -29,6 +29,7 @@ import app.swipegallery.R
 import app.swipegallery.designsystem.SgTheme
 import app.swipegallery.designsystem.components.SgButton
 import app.swipegallery.designsystem.components.SgButtonKind
+import app.swipegallery.designsystem.consumeTaps
 import app.swipegallery.designsystem.generated.SgAccent
 import app.swipegallery.designsystem.generated.SgBorder
 import app.swipegallery.designsystem.generated.SgFixed
@@ -59,7 +60,7 @@ fun KeepAllAlert(count: Int, onConfirm: () -> Unit, onCancel: () -> Unit) {
             Modifier
                 .widthIn(max = SgSize.AlertMaxWidth)
                 .sgSurface(RoundedCornerShape(SgRadius.Alert), colors.surface, SgBorder.Card, colors.ink, SgShadow.Large)
-                .clickable(remember { MutableInteractionSource() }, indication = null, onClick = {})
+                .consumeTaps()
                 .padding(SgSpacing.AlertPadding)
                 .semantics { paneTitle = title },
             verticalArrangement = Arrangement.spacedBy(SgSpacing.SheetGap)

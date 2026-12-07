@@ -461,7 +461,8 @@ def gen_icons() -> None:
     kt_dir = ANDROID_MAIN / "java" / Path(*ANDROID_PKG.split("."))
     write(kt_dir / "SgIcon.kt", "\n".join(kotlin) + "\n")
 
-    swift += ["", "    var image: Image { Image(rawValue) }", "}"]
+    swift += ["", "    /// Decorative: the control around the icon carries the label.",
+              "    var image: Image { Image(decorative: rawValue) }", "}"]
     write(IOS / "DesignSystem" / "Generated" / "SGIcon.swift", "\n".join(swift) + "\n")
 
 

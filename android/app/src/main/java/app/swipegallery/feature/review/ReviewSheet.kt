@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -66,6 +67,7 @@ import app.swipegallery.designsystem.SgTheme
 import app.swipegallery.designsystem.components.SgButton
 import app.swipegallery.designsystem.components.SgButtonKind
 import app.swipegallery.designsystem.components.SgIconButton
+import app.swipegallery.designsystem.consumeTaps
 import app.swipegallery.designsystem.generated.SgAccent
 import app.swipegallery.designsystem.generated.SgBorder
 import app.swipegallery.designsystem.generated.SgIcon
@@ -115,11 +117,13 @@ fun ReviewSheet(state: ReviewUiState, onAction: (ReviewAction) -> Unit) {
                 Modifier
                     .fillMaxSize()
                     // The keep-all alert is modal for TalkBack too: the panel below drops out of the tree.
-                    .then(if (state.showKeepAlert) Modifier.clearAndSetSemantics {} else Modifier)
+                    // Pane title only without the alert: a cleared node cannot carry it (merge crash).
+                    .then(
+                        if (state.showKeepAlert) Modifier.clearAndSetSemantics {} else Modifier.semantics { paneTitle = sheetLabel }
+                    )
                     .padding(top = SgSpacing.Medium, start = SgSpacing.ScreenSide, end = SgSpacing.ScreenSide)
                     .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(bottom = SgSpacing.ScreenBottom)
-                    .semantics { paneTitle = sheetLabel },
+                    .padding(bottom = SgSpacing.ScreenBottom),
                 verticalArrangement = Arrangement.spacedBy(SgSpacing.SheetGap)
             ) {
                 Column(dragHandle, verticalArrangement = Arrangement.spacedBy(SgSpacing.Small)) {
@@ -193,7 +197,7 @@ private fun DismissablePanel(
             .offset { IntOffset(0, offset.value.roundToInt()) }
             .topSheetSurface(SgRadius.SheetTop, SgTheme.colors.background, SgBorder.Card, SgTheme.colors.ink)
             // Taps on the panel must not reach the backdrop or the main screen below.
-            .clickable(interactionSource = null, indication = null, onClick = {})
+            .consumeTaps()
     ) {
         content(dragHandle)
     }
@@ -228,12 +232,17 @@ private fun ReviewHeader(state: ReviewUiState, onAction: (ReviewAction) -> Unit)
         Row(horizontalArrangement = Arrangement.spacedBy(SgSpacing.Gap)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(SgSpacing.Xsmall)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(SgSpacing.Medium), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        stringResource(R.string.review_title),
-                        style = SgTextStyle.SheetTitle.toTextStyle(),
-                        color = colors.text,
-                        modifier = Modifier.semantics { heading() }
-                    )
+                    // One line: next to the count and two buttons a wrapped title breaks mid-word.
+                    SgFontScaleCap {
+                        Text(
+                            stringResource(R.string.review_title),
+                            style = SgTextStyle.SheetTitle.toTextStyle(),
+                            color = colors.text,
+                            maxLines = 1,
+                            softWrap = false,
+                            modifier = Modifier.semantics { heading() }
+                        )
+                    }
                     if (showCount) {
                         Box(
                             Modifier
@@ -313,7 +322,7 @@ private fun ReviewFooter(state: ReviewUiState, onAction: (ReviewAction) -> Unit)
                     },
                     kind = SgButtonKind.Delete,
                     onClick = { onAction(ReviewAction.DeleteTapped) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).testTag("reviewDelete"),
                     icon = SgIcon.Trash,
                     enabled = state.actionsEnabled
                 )
@@ -328,14 +337,14 @@ private fun ReviewFooter(state: ReviewUiState, onAction: (ReviewAction) -> Unit)
                     },
                     kind = SgButtonKind.Keep,
                     onClick = { onAction(ReviewAction.KeepTapped) },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).testTag("reviewKeep"),
                     icon = SgIcon.Undo,
                     enabled = state.actionsEnabled
                 )
             }
             SgFontScaleCap {
                 Text(
-                    stringResource(if (state.selecting) R.string.review_footer_selecting else R.string.review_footer_default),
+                    stringResource(footerText(state)),
                     style = SgTextStyle.Small.toTextStyle(),
                     color = SgTheme.colors.textSecondary,
                     textAlign = TextAlign.Center,
@@ -372,3 +381,10 @@ private fun ReviewBackdrop() {
 private const val DISMISS_DISTANCE_FACTOR = 3f
 private const val DISMISS_VELOCITY_FACTOR = 20f
 private const val PEEK_OPACITY = 0.6f
+
+private fun footerText(state: ReviewUiState): Int = when {
+    state.systemConfirms && state.selecting -> R.string.review_footer_selecting
+    state.systemConfirms -> R.string.review_footer_default
+    state.selecting -> R.string.review_footer_selecting_immediate
+    else -> R.string.review_footer_default_immediate
+}

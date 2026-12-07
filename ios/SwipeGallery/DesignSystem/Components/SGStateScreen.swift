@@ -40,6 +40,7 @@ struct SGStateScreen<Badge: View, Extra: View>: View {
                     .sgFont(SGTextStyle.title)
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
+                    .dynamicTypeSize(...SGTypeScale.displayCap)
                 if let message {
                     Text(message)
                         .sgFont(SGTextStyle.body)

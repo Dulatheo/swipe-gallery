@@ -34,6 +34,7 @@ struct DoneView: View {
                     .sgFont(SGTextStyle.small)
                     .foregroundStyle(SGColor.textSecondary)
                     .multilineTextAlignment(.center)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge) // pinned above the button, the rest scrolls
                 SGButton(title: L10n.Done.cta, kind: .keep, icon: .arrowRight, iconPlacement: .trailing, action: onClose)
                     .padding(.trailing, SGShadow.medium.x)
             }
@@ -51,6 +52,7 @@ struct DoneView: View {
                 .sgFont(SGTextStyle.title)
                 .foregroundStyle(SGColor.text)
                 .accessibilityAddTraits(.isHeader)
+                .dynamicTypeSize(...SGTypeScale.displayCap)
             Text(L10n.Done.subtitle)
                 .sgFont(SGTextStyle.body)
                 .foregroundStyle(SGColor.textSecondary)

@@ -55,6 +55,12 @@ class ReviewViewModelTest {
     }
 
     @Test
+    fun footerKnowsWhetherThePhoneAsksAgain() = runTest(dispatcher) {
+        assertTrue(makeViewModel(listOf(1)).first.state.value.systemConfirms)
+        assertFalse(makeViewModel(listOf(1), FakeDeleter(systemConfirms = false)).first.state.value.systemConfirms)
+    }
+
+    @Test
     fun loadListsMarkedItemsNewestFirstWithTotal() = runTest(dispatcher) {
         val (vm, _) = makeViewModel(listOf(4, 1, 2))
         val state = vm.state.value
@@ -231,6 +237,7 @@ private class FailingLibrary : MediaLibrary by FakeLibrary(FakeCollection.of(0))
 }
 
 private class BlockingDeleter : MediaDeleter {
+    override val systemConfirms = true
     val answer = CompletableDeferred<DeletionResult>()
 
     override suspend fun delete(items: List<MediaItem>): DeletionResult = answer.await()

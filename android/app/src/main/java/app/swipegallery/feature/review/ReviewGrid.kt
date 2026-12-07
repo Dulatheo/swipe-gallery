@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -91,6 +92,7 @@ private fun ReviewCell(item: MediaItem, selecting: Boolean, selected: Boolean, o
             .aspectRatio(1f)
             .clip(shape)
             .background(SgTheme.colors.surface)
+            .testTag("reviewItem")
             .clickable(enabled = selecting, role = Role.Checkbox, onClick = onTap)
             .clearAndSetSemantics {
                 contentDescription = label

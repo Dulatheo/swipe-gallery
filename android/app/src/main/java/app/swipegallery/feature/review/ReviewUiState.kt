@@ -14,6 +14,8 @@ data class ReviewUiState(
     val totalBytes: Long? = null,
     val showKeepAlert: Boolean = false,
     val showError: Boolean = false,
+    /** The phone asks again before deleting; false on Android 8–9, where deletion is immediate. */
+    val systemConfirms: Boolean = true,
     /** Set once; the screen reports it to the main screen and goes away. */
     val outcome: ReviewOutcome? = null
 ) {

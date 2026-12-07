@@ -93,19 +93,18 @@ final class InMemoryPreferences: PreferencesStoring {
 
 /// Holds every favorite request until the test answers it, to reproduce overlapping requests.
 @MainActor
-final class GatedFavorites: FavoritesEditing, @unchecked Sendable {
-    private var pending: [CheckedContinuation<Bool, Never>] = []
+final class GatedFavorites: FavoritesEditing {
+    private var pending: [(value: Bool, continuation: CheckedContinuation<Bool, Never>)] = []
     var waiting: Int { pending.count }
 
-    nonisolated func setFavorite(_ id: String, _ isFavorite: Bool) async -> Bool {
-        await withCheckedContinuation { continuation in
-            Task { @MainActor in self.pending.append(continuation) }
-        }
+    /// Registered synchronously on the main actor, so requests are recorded in the order they were made.
+    func setFavorite(_ id: String, _ isFavorite: Bool) async -> Bool {
+        await withCheckedContinuation { pending.append((isFavorite, $0)) }
     }
 
-    /// Answers the oldest waiting request.
-    func answer(_ saved: Bool) {
-        guard !pending.isEmpty else { return }
-        pending.removeFirst().resume(returning: saved)
+    /// Answers the waiting request that asked for `value`.
+    func answer(request value: Bool, saved: Bool) {
+        guard let index = pending.firstIndex(where: { $0.value == value }) else { return }
+        pending.remove(at: index).continuation.resume(returning: saved)
     }
 }

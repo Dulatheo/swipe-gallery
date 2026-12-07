@@ -54,6 +54,12 @@ private struct SGFontModifier: ViewModifier {
     }
 }
 
+/// Limits for Dynamic Type where the layout cannot grow.
+enum SGTypeScale {
+    /// Unbounded display titles: larger sizes break single words across lines.
+    static let displayCap = DynamicTypeSize.xxLarge
+}
+
 extension View {
     /// Applies a design text style. Scales with Dynamic Type; cap it in dense places
     /// with `.dynamicTypeSize(...)`.

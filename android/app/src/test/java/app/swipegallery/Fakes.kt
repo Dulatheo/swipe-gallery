@@ -80,7 +80,8 @@ class FakeLibrary(
 
 /** Answers with `result`, or deletes everything requested when it is null. */
 class FakeDeleter(
-    var result: DeletionResult? = null
+    var result: DeletionResult? = null,
+    override val systemConfirms: Boolean = true
 ) : MediaDeleter {
     val requests = mutableListOf<List<Long>>()
 

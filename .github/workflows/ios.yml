@@ -16,9 +16,9 @@ concurrency:
 
 jobs:
   test:
-    name: Lint, build and test
+    name: Lint, build, unit and UI tests
     runs-on: macos-26
-    timeout-minutes: 30
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: ios

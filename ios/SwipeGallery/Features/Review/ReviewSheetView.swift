@@ -114,6 +114,9 @@ private struct ReviewHeader: View {
                     Text(L10n.Review.title)
                         .sgFont(SGTextStyle.sheetTitle)
                         .foregroundStyle(SGColor.text)
+                        // One line: "К удалению" next to «Выбрать» and ✕ shrinks instead of breaking mid-word.
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .accessibilityAddTraits(.isHeader)
                     if !state.selecting, !state.items.isEmpty {
                         Text(Formatters.count(state.items.count))
@@ -179,7 +182,9 @@ private struct ReviewFooter: View {
         VStack(spacing: SGSpacing.medium) {
             HStack(spacing: SGSpacing.gap) {
                 SGButton(title: deleteTitle, kind: .delete, icon: .trash, action: onDelete)
+                    .accessibilityIdentifier("reviewDelete")
                 SGButton(title: keepTitle, kind: .keep, icon: .undo, action: onKeep)
+                    .accessibilityIdentifier("reviewKeep")
             }
             .disabled(!state.actionsEnabled)
             .padding(.trailing, SGShadow.medium.x)

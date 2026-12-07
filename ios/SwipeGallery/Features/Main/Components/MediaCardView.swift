@@ -157,6 +157,7 @@ private struct FavoriteButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(SGPressStyle())
+        .accessibilityLabel(isFavorite ? L10n.A11y.unfavorite : L10n.A11y.favorite)
     }
 }
 
