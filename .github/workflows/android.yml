@@ -10,6 +10,10 @@ on:
       - ".github/workflows/android.yml"
   workflow_dispatch:
 
+# Jobs only read the code; the token can't push or change the repo.
+permissions:
+  contents: read
+
 concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: true
