@@ -1,16 +1,13 @@
 import AVFoundation
 import SwiftUI
 
-/// Plays the current card's video in a loop and reports how far it got.
+/// Plays the current card's video in a loop; `currentProgress` says how far it got.
 /// Lives with the card view; the player is created only for videos. The wanted play / sound state
 /// is kept even before the item has loaded (it may take a while to download from iCloud).
 @MainActor
 final class CardVideoPlayer: ObservableObject {
-    /// 0…1 of the current loop.
-    @Published private(set) var progress: Double = 0
     @Published private(set) var player: AVQueuePlayer?
     private var looper: AVPlayerLooper?
-    private var timeObserver: Any?
     private var playing = false
     private var soundOn = false
 
@@ -18,12 +15,6 @@ final class CardVideoPlayer: ObservableObject {
         stop()
         let player = AVQueuePlayer()
         looper = AVPlayerLooper(player: player, templateItem: item)
-        timeObserver = player.addPeriodicTimeObserver(
-            forInterval: CMTime(value: 1, timescale: 10),
-            queue: .main
-        ) { [weak self] time in
-            MainActor.assumeIsolated { self?.update(time) }
-        }
         self.player = player
         apply()
     }
@@ -39,13 +30,10 @@ final class CardVideoPlayer: ObservableObject {
     }
 
     func stop() {
-        if let timeObserver { player?.removeTimeObserver(timeObserver) }
-        timeObserver = nil
         player?.pause()
         looper?.disableLooping()
         looper = nil
         player = nil
-        progress = 0
         VideoAudioSession.release(self)
     }
 
@@ -57,9 +45,13 @@ final class CardVideoPlayer: ObservableObject {
         if playing && soundOn { VideoAudioSession.acquire(self) } else { VideoAudioSession.release(self) }
     }
 
-    private func update(_ time: CMTime) {
-        guard let duration = player?.currentItem?.duration, duration.isNumeric, duration.seconds > 0 else { return }
-        progress = min(1, max(0, time.seconds / duration.seconds))
+    /// 0…1 of the current loop, read straight from the player so the bar can follow it every frame
+    /// (a periodic observer steps visibly on short videos).
+    var currentProgress: Double {
+        guard let player, let item = player.currentItem else { return 0 }
+        let duration = item.duration
+        guard duration.isNumeric, duration.seconds > 0 else { return 0 }
+        return min(1, max(0, player.currentTime().seconds / duration.seconds))
     }
 }
 

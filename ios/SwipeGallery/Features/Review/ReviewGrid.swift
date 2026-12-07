@@ -47,7 +47,8 @@ private struct ReviewCell: View {
                 .aspectRatio(1, contentMode: .fit)
                 .overlay {
                     if let image {
-                        Image(uiImage: image).resizable().scaledToFill()
+                        // Fill overflows the square; it must not take taps meant for the cell above or below.
+                        Image(uiImage: image).resizable().scaledToFill().allowsHitTesting(false)
                     } else {
                         SGColor.surface
                     }
@@ -60,6 +61,8 @@ private struct ReviewCell: View {
                 }
                 .clipShape(shape)
                 .overlay(shape.strokeBorder(SGColor.ink, lineWidth: SGBorder.chip))
+                // clipShape only clips drawing: the tap area is limited to the cell itself.
+                .contentShape(shape)
         }
         .buttonStyle(.plain)
         .allowsHitTesting(selecting)
