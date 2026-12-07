@@ -2,6 +2,8 @@
 
 | | iOS | Android |
 |---|---|---|
+| Название в сторе | Swipe & Clean Photos | то же |
+| Название под иконкой | Swipe & Clean (`CFBundleDisplayName` в `ios/project.yml` и `InfoPlist.xcstrings`) | Swipe & Clean (`app_name` в `res/values/themes.xml`) |
 | Идентификатор | `com.swipe-gallery.app` | `com.swipe.gallery.app` |
 | Версия | `MARKETING_VERSION` 1.0.0, `CURRENT_PROJECT_VERSION` 1 (`ios/project.yml`) | `versionName` 1.0.0, `versionCode` 1 (`android/app/build.gradle.kts`) |
 | Минимальная ОС | iOS 16 | Android 8.0 (API 26) |
@@ -45,7 +47,7 @@ cd ios && xcodebuild -scheme SwipeGallery -configuration Release -destination 'g
 - **App Review Information → Notes** (текст ниже). Демо-аккаунт не нужен.
 
 ```
-SwipeGallery has no accounts and no network features. To review:
+Swipe & Clean Photos has no accounts and no network features. To review:
 1. Allow access to photos (Full Access or Limited both work).
 2. Swipe right to keep, left to mark for deletion; tap the card to undo.
 3. Tap the round check button to open the "To delete" sheet, then "Delete all".
@@ -85,7 +87,7 @@ cd android && ./gradlew bundleRelease
 - **Политика в отношении разрешений на доступ к фото и видео** (декларация для `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO`). Основная функция — управление галереей, Photo Picker не подходит:
 
   ```
-  SwipeGallery is a gallery cleaner. Its core and only function is to go through the
+  Swipe & Clean Photos is a gallery cleaner. Its core and only function is to go through the
   user's whole photo and video library one item at a time, newest first, so the user
   can decide what to keep and what to delete, and to show the user's albums (folders)
   with item counts. This needs persistent read access to all photos and videos: the
@@ -109,17 +111,19 @@ cd android && ./gradlew bundleRelease
 
 ### App Store
 
+Слова из названия и подзаголовка в Keywords не повторяем: Apple и так учитывает их в поиске.
+
 | Поле (лимит) | English | Русский |
 |---|---|---|
-| Name (30) | SwipeGallery: Photo Cleaner | SwipeGallery: чистка фото |
-| Subtitle (30) | Swipe to sort your gallery | Разберите галерею свайпами |
-| Keywords (100) | cleaner,clean up,storage,delete photos,swipe,gallery,camera roll,free space,sort,declutter | очистка,память,удалить фото,галерея,место,свайп,разбор,фотопленка,чистка,хранилище |
+| Name (30) | Swipe & Clean Photos | Swipe & Clean Photos |
+| Subtitle (30) | Free up storage in minutes | Освободите память за минуты |
+| Keywords (100) | cleaner,cleanup,delete,gallery,camera roll,free space,sort,declutter,album,video,tidy | очистка,удалить,галерея,место,свайп,разбор,фотопленка,чистка,хранилище,снимки,видео |
 | Promotional text (170) | Free up space in minutes: swipe right to keep, left to delete. Nothing is deleted until you confirm. | Освободите место за пару минут: вправо — оставить, влево — удалить. Ничего не удаляется без вашего подтверждения. |
 
 **Description (EN)**
 
 ```
-SwipeGallery turns cleaning up your photo library into a quick game of swipes.
+Swipe & Clean Photos turns cleaning up your photo library into a quick game of swipes.
 
 • Swipe right to keep, swipe left to mark for deletion. Tap the card to undo.
 • Nothing is deleted right away. Review everything you marked, keep what you changed your mind about, then delete the rest in one go.
@@ -134,7 +138,7 @@ Private by design: no accounts, no ads, no tracking. Your photos never leave you
 **Описание (RU)**
 
 ```
-SwipeGallery превращает уборку в галерее в быструю игру свайпами.
+Swipe & Clean Photos превращает уборку в галерее в быструю игру свайпами.
 
 • Вправо — оставить, влево — отметить к удалению. Касание карточки — вернуть.
 • Ничего не удаляется сразу. Проверьте отмеченное, верните то, что передумали удалять, и удалите остальное разом.
@@ -150,7 +154,7 @@ SwipeGallery превращает уборку в галерее в быстру
 
 | Поле (лимит) | English | Русский |
 |---|---|---|
-| App name (30) | SwipeGallery: Photo Cleaner | SwipeGallery: чистка фото |
+| App name (30) | Swipe & Clean Photos | Swipe & Clean Photos |
 | Short description (80) | Swipe right to keep, left to delete. Free up space in minutes. | Вправо — оставить, влево — удалить. Освободите место за пару минут. |
 
 Полное описание — как для App Store, с заменами: «VoiceOver» → «TalkBack»; «Sort your whole library or one album at a time» → «Sort your whole gallery or one folder at a time» / «Разбирайте всю галерею или одну папку». Строку про «Недавно удалённые» замените на: «On Android 11 and later, deleted items stay in the gallery trash for 30 days» / «На Android 11 и новее удалённое 30 дней лежит в корзине галереи».

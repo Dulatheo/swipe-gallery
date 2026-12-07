@@ -29,10 +29,10 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.swipe-gallery.app
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: SwipeGallery
+        INFOPLIST_KEY_CFBundleDisplayName: "Swipe & Clean"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
-        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "SwipeGallery shows your photos and videos one by one so you can sort them, mark favorites and delete the ones you don't need. Nothing leaves your phone."
+        INFOPLIST_KEY_NSPhotoLibraryUsageDescription: "Swipe & Clean shows your photos and videos one by one so you can sort them, mark favorites and delete the ones you don't need. Nothing leaves your phone."
         INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: NO

@@ -76,7 +76,7 @@
     <string name="onboarding_privacy">Фото и видео не покидают телефон</string>
     <string name="onboarding_cta">Дать доступ к фото</string>
     <string name="permission_denied_title">Нет доступа к фото</string>
-    <string name="permission_denied_body">SwipeGallery показывает снимки по одному, и для этого нужен доступ к галерее. Разрешите его в настройках.</string>
+    <string name="permission_denied_body">Swipe &amp; Clean показывает снимки по одному, и для этого нужен доступ к галерее. Разрешите его в настройках.</string>
     <string name="permission_limited_title">Доступ только к части фото</string>
     <string name="permission_limited_body">Вы разрешили доступ к выбранным снимкам. Можно разобрать их или открыть доступ ко всей галерее.</string>
     <string name="permission_open_settings">Открыть настройки</string>

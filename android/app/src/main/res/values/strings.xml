@@ -72,7 +72,7 @@
     <string name="onboarding_privacy">Your photos and videos never leave your phone</string>
     <string name="onboarding_cta">Allow photo access</string>
     <string name="permission_denied_title">No access to photos</string>
-    <string name="permission_denied_body">SwipeGallery shows your shots one by one, so it needs access to your gallery. Allow it in Settings.</string>
+    <string name="permission_denied_body">Swipe &amp; Clean shows your shots one by one, so it needs access to your gallery. Allow it in Settings.</string>
     <string name="permission_limited_title">Access to some photos only</string>
     <string name="permission_limited_body">You allowed access to selected shots. Sort them, or give access to the whole gallery.</string>
     <string name="permission_open_settings">Open Settings</string>
