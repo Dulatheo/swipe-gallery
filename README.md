@@ -85,7 +85,7 @@ cd android && ./gradlew connectedDebugAndroidTest
 - Android: те же параметры как extras интента (`android/app/src/debug/java/app/swipegallery/app/demo/`):
 
 ```bash
-adb shell am start -n app.swipegallery/.app.MainActivity --ez demo true --ei demoCount 50000
+adb shell am start -n com.swipe.gallery.app/app.swipegallery.app.MainActivity --ez demo true --ei demoCount 50000
 ```
 
 ### Токены, строки, иконки
@@ -95,6 +95,12 @@ adb shell am start -n app.swipegallery/.app.MainActivity --ez demo true --ei dem
 ```bash
 python3 design/tools/generate.py
 ```
+
+Иконка приложения не генерируется: исходники в `design/icon/`, готовые файлы — `ios/SwipeGallery/Resources/AppIcon.xcassets` и `android/app/src/main/res/mipmap-*`.
+
+## Релиз
+
+Bundle ID iOS — `com.swipe-gallery.app`, applicationId Android — `com.swipe.gallery.app`. Подпись, сборка для сторов, ответы на анкеты App Store Connect и Play Console, тексты для сторов — в [docs/RELEASE.md](docs/RELEASE.md). Политика конфиденциальности, условия использования и поддержка — на [dulatheo.github.io/swipegallery](https://dulatheo.github.io/swipegallery/support) (репозиторий [Dulatheo.github.io](https://github.com/Dulatheo/Dulatheo.github.io), папка `swipegallery/`).
 
 ## Продуктовые решения
 

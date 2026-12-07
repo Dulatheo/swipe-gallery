@@ -3,6 +3,9 @@
   "album": {
     "all": "All photos"
   },
+  "links": {
+    "privacyPolicy": "Privacy policy"
+  },
   "main": {
     "freedLabel": "freed",
     "progress": "Sorted {done} of {total}",
@@ -91,7 +94,7 @@
   },
   "permission": {
     "deniedTitle": "No access to photos",
-    "deniedBody": "SwipeGallery shows your shots one by one, so it needs access to your gallery. Allow it in Settings.",
+    "deniedBody": "Swipe & Clean shows your shots one by one, so it needs access to your gallery. Allow it in Settings.",
     "limitedTitle": "Access to some photos only",
     "limitedBody": "You allowed access to selected shots. Sort them, or give access to the whole gallery.",
     "openSettings": "Open Settings",

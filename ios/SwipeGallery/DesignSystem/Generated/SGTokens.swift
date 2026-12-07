@@ -101,6 +101,7 @@ enum SGSize {
     static let hintFingerShadowY: CGFloat = 4
     static let trackerHeight: CGFloat = 4
     static let alertMaxWidth: CGFloat = 330
+    static let maxContentWidth: CGFloat = 480
     static let icon: CGFloat = 20
     static let iconLarge: CGFloat = 28
     static let iconMedium: CGFloat = 24

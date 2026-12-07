@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -6,21 +8,51 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Upload key for Google Play: android/keystore.properties (not in git) or SG_UPLOAD_* environment variables.
+// Without them the release build is left unsigned. See docs/RELEASE.md.
+val uploadKey: Map<String, String>? = run {
+    val file = rootProject.file("keystore.properties")
+    val props = Properties().apply { if (file.exists()) file.inputStream().use(::load) }
+    val keys = listOf("storeFile", "storePassword", "keyAlias", "keyPassword")
+    val env = listOf("SG_UPLOAD_STORE_FILE", "SG_UPLOAD_STORE_PASSWORD", "SG_UPLOAD_KEY_ALIAS", "SG_UPLOAD_KEY_PASSWORD")
+    val values = keys.zip(env).associate { (key, name) ->
+        key to (props.getProperty(key)?.takeIf { it.isNotBlank() } ?: System.getenv(name)?.takeIf { it.isNotBlank() })
+    }
+    val missing = values.filterValues { it == null }.keys
+    when {
+        missing.isEmpty() -> values.mapValues { it.value.orEmpty() }
+        missing.size == keys.size -> null
+        else -> throw GradleException("Release signing is only partly configured, missing: ${missing.joinToString()}. See docs/RELEASE.md.")
+    }
+}
+
 android {
     namespace = "app.swipegallery"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.swipegallery"
+        applicationId = "com.swipe.gallery.app"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
-        versionName = "0.1.0"
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    signingConfigs {
+        if (uploadKey != null) {
+            create("upload") {
+                storeFile = rootProject.file(uploadKey.getValue("storeFile"))
+                storePassword = uploadKey.getValue("storePassword")
+                keyAlias = uploadKey.getValue("keyAlias")
+                keyPassword = uploadKey.getValue("keyPassword")
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("upload")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

@@ -18,6 +18,9 @@ final class SwipeGalleryUITests: XCTestCase {
         app.descendants(matching: .any)[identifier].firstMatch
     }
 
+    /// CI simulators launch the app cold and slowly; 5 s was not always enough there.
+    private static let timeout: TimeInterval = 15
+
     private var card: XCUIElement { element("card") }
     private var confirm: XCUIElement { element("confirmButton") }
 
@@ -25,11 +28,11 @@ final class SwipeGalleryUITests: XCTestCase {
         let progress = element("progress")
         let predicate = NSPredicate(format: "label == %@", text)
         let found = XCTNSPredicateExpectation(predicate: predicate, object: progress)
-        XCTAssertEqual(XCTWaiter.wait(for: [found], timeout: 5), .completed, "progress is “\(progress.label)”", file: file, line: line)
+        XCTAssertEqual(XCTWaiter.wait(for: [found], timeout: Self.timeout), .completed, "progress is “\(progress.label)”", file: file, line: line)
     }
 
     private func waitFor(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 5), "\(element) did not appear", file: file, line: line)
+        XCTAssertTrue(element.waitForExistence(timeout: Self.timeout), "\(element) did not appear", file: file, line: line)
     }
 
     // MARK: - Sorting

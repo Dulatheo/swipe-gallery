@@ -13,7 +13,7 @@ import coil3.ComponentRegistry
 /**
  * A generated library for UI tests, screenshots and load tests. Debug builds only.
  *
- * Intent extras (e.g. `adb shell am start -n app.swipegallery/.app.MainActivity --ez demo true --ei demoCount 50000`):
+ * Intent extras (e.g. `adb shell am start -n com.swipe.gallery.app/app.swipegallery.app.MainActivity --ez demo true --ei demoCount 50000`):
  * - `demo` turns it on;
  * - `demoCount` number of items (default 24; every fifth is a video);
  * - `demoAccess` `Full` (default), `Limited`, `Denied` or `NotDetermined`;

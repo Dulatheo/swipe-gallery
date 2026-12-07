@@ -18,6 +18,23 @@
         }
       }
     },
+    "links.privacyPolicy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy policy"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Политика конфиденциальности"
+          }
+        }
+      }
+    },
     "main.freedLabel": {
       "extractionState": "manual",
       "localizations": {
@@ -1167,13 +1184,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "SwipeGallery shows your shots one by one, so it needs access to your gallery. Allow it in Settings."
+            "value": "Swipe & Clean shows your shots one by one, so it needs access to your gallery. Allow it in Settings."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "SwipeGallery показывает снимки по одному, и для этого нужен доступ к галерее. Разрешите его в настройках."
+            "value": "Swipe & Clean показывает снимки по одному, и для этого нужен доступ к галерее. Разрешите его в настройках."
           }
         }
       }

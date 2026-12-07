@@ -8,6 +8,12 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -16,6 +22,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import app.swipegallery.app.demo.DemoHooks
 import app.swipegallery.designsystem.SgTheme
+import app.swipegallery.designsystem.generated.SgSize
 import app.swipegallery.feature.root.RootRoute
 import app.swipegallery.feature.root.RootViewModel
 import kotlinx.coroutines.launch
@@ -31,7 +38,12 @@ class MainActivity : ComponentActivity() {
         val reviewFactory = viewModelFactory { initializer { container.makeReviewViewModel() } }
         setContent {
             SgTheme {
-                RootRoute(viewModel(factory = factory), mainFactory, reviewFactory)
+                // Android 16 ignores the portrait lock on tablets: keep the phone-width layout centered there.
+                Box(Modifier.fillMaxSize().background(SgTheme.colors.background), contentAlignment = Alignment.TopCenter) {
+                    Box(Modifier.widthIn(max = SgSize.MaxContentWidth).fillMaxSize()) {
+                        RootRoute(viewModel(factory = factory), mainFactory, reviewFactory)
+                    }
+                }
             }
         }
     }

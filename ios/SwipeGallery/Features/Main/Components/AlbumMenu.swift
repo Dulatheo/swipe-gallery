@@ -62,6 +62,8 @@ struct AlbumMenu: View {
             ForEach(albums) { album in
                 AlbumRow(album: album, isSelected: album.ref == selected) { onSelect(album.ref) }
             }
+            PrivacyPolicyLink()
+                .frame(maxWidth: .infinity)
         }
     }
 }

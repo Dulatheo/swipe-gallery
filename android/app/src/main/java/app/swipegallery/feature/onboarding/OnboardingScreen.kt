@@ -39,6 +39,7 @@ import app.swipegallery.designsystem.generated.SgSpacing
 import app.swipegallery.designsystem.generated.SgTextStyle
 import app.swipegallery.designsystem.sgSurface
 import app.swipegallery.designsystem.toTextStyle
+import app.swipegallery.feature.common.PrivacyPolicyLink
 
 /** First launch: explains the idea and asks for photo access. */
 @Composable
@@ -58,6 +59,7 @@ fun OnboardingScreen(onRequestAccess: () -> Unit) {
             OnboardingPoint(SgIcon.Check, SgAccent.Lime, stringResource(R.string.onboarding_safe))
             OnboardingPoint(SgIcon.Shield, SgAccent.Keep, stringResource(R.string.onboarding_privacy))
         }
+        PrivacyPolicyLink(Modifier.align(Alignment.CenterHorizontally))
     }
 }
 

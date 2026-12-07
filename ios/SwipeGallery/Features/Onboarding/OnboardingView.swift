@@ -10,7 +10,12 @@ struct OnboardingView: View {
             message: nil,
             primary: .init(title: L10n.Onboarding.cta, icon: .arrowRight, perform: requestAccess),
             badge: { OnboardingIllustration() },
-            extra: { points }
+            extra: {
+                VStack(spacing: SGSpacing.gap) {
+                    points
+                    PrivacyPolicyLink()
+                }
+            }
         )
     }
 

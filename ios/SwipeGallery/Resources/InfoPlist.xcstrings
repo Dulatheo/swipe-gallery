@@ -4,15 +4,15 @@
     "CFBundleDisplayName" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "SwipeGallery" } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "SwipeGallery" } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Swipe & Clean" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Swipe & Clean" } }
       }
     },
     "NSPhotoLibraryUsageDescription" : {
       "extractionState" : "manual",
       "localizations" : {
-        "en" : { "stringUnit" : { "state" : "translated", "value" : "SwipeGallery shows your photos and videos one by one so you can sort them. Nothing leaves your phone." } },
-        "ru" : { "stringUnit" : { "state" : "translated", "value" : "SwipeGallery показывает фото и видео по одному, чтобы вы могли их разобрать. Ничего не покидает телефон." } }
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Swipe & Clean shows your photos and videos one by one so you can sort them, mark favorites and delete the ones you don't need. Nothing leaves your phone." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Swipe & Clean показывает фото и видео по одному, чтобы вы могли их разобрать, отметить избранное и удалить ненужное. Ничего не покидает телефон." } }
       }
     }
   },

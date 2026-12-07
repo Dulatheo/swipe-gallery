@@ -114,9 +114,14 @@ struct PhotoMediaLibrary: MediaLibraryProviding {
         albums.append(Album(ref: AlbumRef(id: collection.localIdentifier, title: collection.localizedTitle ?? ""), count: assets.count))
     }
 
+    /// Photos has no public size API short of reading the whole file, so this reads the resource's `fileSize`
+    /// key, as gallery cleaners commonly do. If a future iOS drops the key, sizes become 0 instead of crashing.
+    private static let canReadFileSize = PHAssetResource.instancesRespond(to: NSSelectorFromString("fileSize"))
+
     /// Sum of the asset's resources (original photo/video plus paired Live Photo video).
     static func fileSize(of resources: [PHAssetResource]) -> Int64 {
-        resources
+        guard canReadFileSize else { return 0 }
+        return resources
             .filter { [.photo, .video, .pairedVideo, .fullSizePhoto, .fullSizeVideo].contains($0.type) }
             .compactMap { ($0.value(forKey: "fileSize") as? NSNumber)?.int64Value }
             .reduce(0, +)
